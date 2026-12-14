@@ -130,6 +130,31 @@ h2{font-family:var(--serif);font-size:17px;letter-spacing:.14em;margin-bottom:14
   border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-hero);opacity:.98}
 body.dragging-active{user-select:none;-webkit-user-select:none;cursor:grabbing;overscroll-behavior:none}
 .tasktools button{padding:3px 8px;font-size:12.5px}
+.expandbtn{flex:none;width:30px;height:30px;border-radius:50%;background:transparent;color:var(--muted);font-size:15px;padding:0;display:grid;place-items:center;transition:transform .2s,background .18s,color .18s}
+.expandbtn:hover{color:var(--accent);background:var(--accent-soft)}
+.expandbtn.open{transform:rotate(180deg);color:var(--accent)}
+.detail{margin-top:12px;background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:13px 14px;animation:rise .25s ease both}
+.detail label{display:block;font-size:12px;color:var(--muted);letter-spacing:.14em;margin:2px 0 7px;font-family:var(--serif)}
+.detail textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.65;font-family:inherit;color:var(--ink);background:var(--card);outline:none;resize:vertical;min-height:64px;transition:border-color .18s,box-shadow .18s}
+.detail textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.detail textarea::placeholder{color:var(--muted)}
+.subhead{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px}
+.subhead label{margin:0}
+.subprog{font-size:12.5px;color:var(--accent);font-family:var(--serif);letter-spacing:.06em}
+.subrow{display:flex;gap:9px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.subrow:last-of-type{border-bottom:none}
+.subcheck{flex:none;width:23px;height:23px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;padding:0;color:#fdf3e7;font-size:12px;line-height:1}
+.subcheck:hover{border-color:var(--accent)}
+.subrow.done .subcheck{background:linear-gradient(145deg,#c24534,var(--accent-deep));border-color:transparent}
+.subtext{flex:1;min-width:0;border:none;background:transparent;font-size:15px;font-family:var(--serif);color:var(--ink);padding:5px 2px;outline:none;border-radius:6px}
+.subtext:focus{background:var(--card);box-shadow:0 0 0 2px var(--accent-glow)}
+.subrow.done .subtext{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--accent)}
+.subdel{flex:none;padding:4px 7px;font-size:15px;color:var(--muted);background:transparent;border-radius:7px}
+.subdel:hover{color:var(--accent);background:var(--accent-soft)}
+.subadd{display:flex;gap:8px;margin-top:10px}
+.subadd input{flex:1;min-width:0;padding:10px 12px;font-size:15px;border-radius:10px}
+.subadd button{flex:none;padding:10px 15px;font-size:14px}
+.savestate{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:15px}
 .fullmsg{margin-top:14px;font-size:13.5px;line-height:1.7;color:var(--ink2);background:var(--accent-soft);
   border-radius:12px;padding:11px 14px;font-family:var(--serif)}
 /* carry-over */
@@ -273,7 +298,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261214.2110";
+const BUILD_VERSION="20261215.0018";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -297,6 +322,7 @@ const OWNER="wanfanghou",REPO="today-data",PATH="data.json",MAX=5;
 let token=localStorage.getItem("today_token")||"";
 let data={version:1,days:{},dismissed:{}};
 let viewDate=todayStr(),calMonth=viewDate.slice(0,7);
+const expanded=new Set(); // key: date|taskId，展开的详情面板
 const $=id=>document.getElementById(id);
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(msg,err){const el=$("status");el.textContent=msg||"";el.className=err?"err":"";}
@@ -414,16 +440,25 @@ function render(){
   tasks.forEach((t,i)=>{
     const carried=t.origin_date&&t.origin_date<viewDate;
     const days=carried?diffDays(t.origin_date,viewDate):0;
+    const subs=Array.isArray(t.subtasks)?t.subtasks:[];
+    const subsDone=subs.filter(x=>x.done).length;
+    const isOpen=expanded.has(viewDate+"|"+t.id);
+    const badges=[
+      carried?`<span class="badge">已拖 ${days} 天</span>`:"",
+      t.note?`<span class="badge">✎ 有备注</span>`:"",
+      subs.length?`<span class="badge">☰ 子任务 ${subsDone}/${subs.length}</span>`:""
+    ].filter(Boolean).join("");
     html+=`<div class="slot ${t.done?"done":""}" data-id="${t.id}">
       <div class="draghandle" tabindex="0" role="button" aria-label="拖动排序（或用上下方向键）" title="按住上下拖动排序">⠿</div>
       <div class="slotnum">${NUMS[i]}</div>
       <button class="check" onclick="toggleTask('${t.id}')" title="${t.done?"标为未完成":"标为完成"}">${t.done?"✓":""}</button>
       <div class="taskmain">
-        <div class="tasktext" onclick="toggleTask('${t.id}')">${esc(t.text)}</div>
-        ${t.note?`<div class="tasknote">${esc(t.note)}</div>`:""}
-        ${carried?`<div class="badges"><span class="badge">已拖 ${days} 天</span></div>`:""}
+        <div class="tasktext" onclick="toggleDetail('${t.id}')" title="点开编辑备注、拆子任务">${esc(t.text)}</div>
+        ${badges?`<div class="badges">${badges}</div>`:""}
+        ${isOpen?detailHtml(t,subs,subsDone):""}
       </div>
       <div class="tasktools">
+        <button class="expandbtn ${isOpen?"open":""}" onclick="toggleDetail('${t.id}')" title="${isOpen?"收起详情":"展开详情：备注与子任务"}" aria-label="展开或收起详情">⌄</button>
         <button class="btn-plain" onclick="editTask('${t.id}')">编辑</button>
         <button class="btn-plain" onclick="delTask('${t.id}')">删除</button>
       </div>
@@ -439,6 +474,27 @@ function render(){
   renderCarry();
   renderCalendar();
   renderStats();
+}
+function detailHtml(t,subs,subsDone){
+  return `<div class="detail">
+    <label>备注</label>
+    <textarea id="note-${t.id}" placeholder="写点详情、链接、想法…（自动保存）"
+      oninput="noteInput('${t.id}',this)" onblur="noteBlur('${t.id}',this)">${esc(t.note||"")}</textarea>
+    <div class="savestate" id="savestate-${t.id}"></div>
+    <div class="subhead"><label>子任务</label>${subs.length?`<span class="subprog">${subsDone}/${subs.length} 已完成</span>`:""}</div>
+    ${subs.map(x=>`<div class="subrow ${x.done?"done":""}">
+      <button class="subcheck" onclick="toggleSub('${t.id}','${x.id}')" title="${x.done?"标为未完成":"标为完成"}">${x.done?"✓":""}</button>
+      <input class="subtext" type="text" value="${esc(x.text)}" aria-label="子任务文字"
+        onchange="editSub('${t.id}','${x.id}',this.value)"
+        onkeydown="if(event.key==='Enter')this.blur()">
+      <button class="subdel" onclick="delSub('${t.id}','${x.id}')" title="删除子任务" aria-label="删除子任务">×</button>
+    </div>`).join("")}
+    <div class="subadd">
+      <input type="text" id="subadd-${t.id}" placeholder="拆一个子任务，回车添加" enterkeyhint="done" autocomplete="off"
+        onkeydown="if(event.key==='Enter')addSub('${t.id}')">
+      <button class="btn-ghost" onclick="addSub('${t.id}')">添加</button>
+    </div>
+  </div>`;
 }
 function renderCarry(){
   const card=$("carryCard");
@@ -634,7 +690,7 @@ async function addTask(){
   if(!text)return;
   if(tasksOf(viewDate).length>=MAX){setStatus("这一天已经满五件了。",true);return;}
   const date=viewDate;
-  const entry={id:newId(),origin_id:null,text,note:"",done:false,origin_date:date,created_at:new Date().toISOString()};
+  const entry={id:newId(),origin_id:null,text,note:"",subtasks:[],done:false,origin_date:date,created_at:new Date().toISOString()};
   entry.origin_id=entry.id;
   $("addInput").value="";
   await mutate("add task "+date,obj=>{
@@ -655,6 +711,104 @@ window.toggleTask=id=>{
     if(!t)return null;
     t.done=!t.done;t.done_at=t.done?new Date().toISOString():null;
     return obj;
+  });
+};
+/* ---------- detail: note + subtasks ---------- */
+window.toggleDetail=id=>{
+  const key=viewDate+"|"+id;
+  if(expanded.has(key))expanded.delete(key);
+  else{expanded.add(key);const t=findTask(data,viewDate,id);noteSaved[id]=t?(t.note||""):"";}
+  render();
+  if(expanded.has(key)){
+    const el=document.getElementById("note-"+id);
+    if(el&&window.matchMedia("(hover:hover)").matches)el.focus({preventScroll:true});
+  }
+};
+// 乐观更新：先本地生效并渲染，再走 409 安全写入；fn 须可安全地在最新数据上重放（按 id 定位）
+function optimistic(msg,date,fn,renderAfter=true){
+  const local=JSON.parse(JSON.stringify(data));
+  fn(local);data=local;cacheLocal();
+  if(renderAfter)render();
+  persist(msg,obj=>{fn(obj);return obj;}).then(()=>{cacheLocal();})
+  .catch(async e=>{
+    setStatus(e.message,true);
+    try{const fresh=await fetchFresh();data=fresh.data;cacheLocal();}catch(_){}
+    render();
+  });
+}
+function findTask(obj,date,id){return ensureDay(obj,date).tasks.find(x=>x.id===id);}
+const noteTimers={},noteSaved={};
+window.noteInput=(id,el)=>{
+  const date=viewDate,value=el.value;
+  const t=findTask(data,date,id);if(t)t.note=value;
+  const st=document.getElementById("savestate-"+id);
+  if(st)st.textContent="编辑中…";
+  clearTimeout(noteTimers[id]);
+  noteTimers[id]=setTimeout(()=>saveNote(id,date,value),700);
+};
+window.noteBlur=(id,el)=>{
+  clearTimeout(noteTimers[id]);
+  saveNote(id,viewDate,el.value,true);
+};
+function saveNote(id,date,value,rerender){
+  const t=findTask(data,date,id);
+  if(noteSaved[id]===value)return;
+  noteSaved[id]=value;
+  if(t)t.note=value;
+  const st=document.getElementById("savestate-"+id);
+  if(st)st.textContent="保存中…";
+  persist("edit note "+date,obj=>{
+    const x=findTask(obj,date,id);if(x)x.note=value;return obj;
+  }).then(()=>{
+    cacheLocal();
+    const st2=document.getElementById("savestate-"+id);
+    if(st2)st2.textContent="备注已保存";
+    if(rerender)render();
+  }).catch(e=>{setStatus(e.message,true);render();});
+}
+window.addSub=id=>{
+  const input=document.getElementById("subadd-"+id);
+  const text=input?input.value.trim():"";
+  if(!text)return;
+  const date=viewDate,entry={id:newId(),text,done:false};
+  optimistic("add subtask "+date,date,obj=>{
+    const t=findTask(obj,date,id);if(!t)return;
+    if(!Array.isArray(t.subtasks))t.subtasks=[];
+    if(!t.subtasks.some(x=>x.id===entry.id))t.subtasks.push(entry);
+  });
+  const again=document.getElementById("subadd-"+id);
+  if(again)again.focus();
+};
+window.toggleSub=(id,subId)=>{
+  const date=viewDate;
+  // 先读当前状态定目标值，重放时按目标值赋值而非翻转，避免冲突重试时反转
+  const cur=findTask(data,date,id);
+  const sub=cur&&Array.isArray(cur.subtasks)?cur.subtasks.find(x=>x.id===subId):null;
+  if(!sub)return;
+  const target=!sub.done;
+  optimistic("toggle subtask "+date,date,obj=>{
+    const t=findTask(obj,date,id);
+    const x=t&&Array.isArray(t.subtasks)?t.subtasks.find(v=>v.id===subId):null;
+    if(x)x.done=target;
+  });
+};
+window.editSub=(id,subId,value)=>{
+  const text=(value||"").trim(),date=viewDate;
+  const cur=findTask(data,date,id);
+  const sub=cur&&Array.isArray(cur.subtasks)?cur.subtasks.find(x=>x.id===subId):null;
+  if(!sub||sub.text===text){render();return;}
+  if(!text){render();return;}
+  optimistic("edit subtask "+date,date,obj=>{
+    const t=findTask(obj,date,id);
+    const x=t&&Array.isArray(t.subtasks)?t.subtasks.find(v=>v.id===subId):null;
+    if(x)x.text=text;
+  });
+};
+window.delSub=(id,subId)=>{
+  const date=viewDate;
+  optimistic("delete subtask "+date,date,obj=>{
+    const t=findTask(obj,date,id);
+    if(t&&Array.isArray(t.subtasks))t.subtasks=t.subtasks.filter(x=>x.id!==subId);
   });
 };
 window.moveTask=(id,dir)=>{
@@ -767,14 +921,13 @@ async function saveOrder(date,ids){
 window.editTask=id=>{
   const t=tasksOf(viewDate).find(x=>x.id===id);if(!t)return;
   const text=prompt("修改这件事：",t.text);if(text===null||!text.trim())return;
-  const note=prompt("备注（可空）：",t.note||"");if(note===null)return;
   const date=viewDate;
   mutate("edit task "+date,obj=>{
     const x=ensureDay(obj,date).tasks.find(v=>v.id===id);
     if(!x)return null;
-    x.text=text.trim();x.note=note.trim();
+    x.text=text.trim();
     return obj;
-  },"已保存。");
+  },"已保存。备注和子任务点开任务标题编辑。");
 };
 window.delTask=id=>{
   const t=tasksOf(viewDate).find(x=>x.id===id);if(!t)return;
@@ -801,7 +954,7 @@ $("carryBtn").onclick=()=>{
     for(const t of chosen){
       const oid=t.origin_id||t.id;
       if(existing.has(oid)||day.tasks.length>=MAX)continue;
-      day.tasks.push({id:newId(),origin_id:oid,text:t.text,note:t.note||"",done:false,
+      day.tasks.push({id:newId(),origin_id:oid,text:t.text,note:t.note||"",subtasks:Array.isArray(t.subtasks)?JSON.parse(JSON.stringify(t.subtasks)):[],done:false,
         origin_date:t.origin_date||from,created_at:new Date().toISOString()});
     }
     return obj;
@@ -823,7 +976,12 @@ $("exportBtn").onclick=()=>{
   const md="# 每日五件事\n\n"+dates.map(s=>{
     const tasks=tasksOf(s);if(!tasks.length)return"";
     return `## ${s}（${WEEK[parse(s).getDay()]}）\n\n`+
-      tasks.map(t=>`- [${t.done?"x":" "}] ${t.text}${t.note?" —— "+t.note:""}${t.origin_date&&t.origin_date<s?`（已拖 ${diffDays(t.origin_date,s)} 天）`:""}`).join("\n")+"\n";
+      tasks.map(t=>{
+        let line=`- [${t.done?"x":" "}] ${t.text}${t.origin_date&&t.origin_date<s?`（已拖 ${diffDays(t.origin_date,s)} 天）`:""}`;
+        if(t.note)line+="\n"+t.note.split("\n").map(l=>"  > "+l).join("\n");
+        if(Array.isArray(t.subtasks))line+=t.subtasks.map(x=>`\n  - [${x.done?"x":" "}] ${x.text}`).join("");
+        return line;
+      }).join("\n")+"\n";
   }).filter(Boolean).join("\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));
