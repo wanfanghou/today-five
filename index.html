@@ -102,7 +102,7 @@ h2{font-family:var(--serif);font-size:17px;letter-spacing:.14em;margin-bottom:14
 .dot.done{opacity:1;background:var(--accent)}
 .progress-text{font-size:13px;color:var(--muted);letter-spacing:.05em}
 /* task slots */
-.slot{display:flex;gap:12px;align-items:flex-start;padding:15px 2px;border-bottom:1px dashed var(--line);animation:rise .35s ease both}
+.slot{display:flex;gap:12px;align-items:flex-start;padding:15px 2px;border-bottom:1px dashed var(--line);animation:rise .35s ease backwards}
 .slot:last-of-type{border-bottom:none}
 .slotnum{flex:none;width:26px;height:26px;margin-top:1px;border-radius:7px;display:grid;place-items:center;
   font-family:var(--serif);font-size:14px;font-weight:700;color:var(--accent);background:var(--accent-soft)}
@@ -119,6 +119,15 @@ h2{font-family:var(--serif);font-size:17px;letter-spacing:.14em;margin-bottom:14
 .badge{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 9px;letter-spacing:.04em}
 .emptytext{color:var(--muted);font-family:var(--serif);font-size:15px;letter-spacing:.06em;padding-top:3px}
 .tasktools{flex:none;display:flex;flex-direction:column;gap:0;margin:-4px -6px 0 0}
+.draghandle{flex:none;width:34px;min-height:44px;margin:-6px -4px 0 -8px;display:grid;place-items:center;
+  color:var(--muted);font-size:17px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;border-radius:10px;outline:none}
+.draghandle:hover,.draghandle:focus-visible{color:var(--accent);background:var(--accent-soft)}
+.draghandle:active{cursor:grabbing}
+.slot{transition:transform .18s ease}
+.slot.dragging{transition:none;position:relative;z-index:5;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-hero);opacity:.98}
+body.dragging-active{user-select:none;-webkit-user-select:none;cursor:grabbing;overscroll-behavior:none}
 .tasktools button{padding:3px 8px;font-size:12.5px}
 .fullmsg{margin-top:14px;font-size:13.5px;line-height:1.7;color:var(--ink2);background:var(--accent-soft);
   border-radius:12px;padding:11px 14px;font-family:var(--serif)}
@@ -231,7 +240,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261214.0933";
+const BUILD_VERSION="20261214.0945";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -372,7 +381,8 @@ function render(){
   tasks.forEach((t,i)=>{
     const carried=t.origin_date&&t.origin_date<viewDate;
     const days=carried?diffDays(t.origin_date,viewDate):0;
-    html+=`<div class="slot ${t.done?"done":""}">
+    html+=`<div class="slot ${t.done?"done":""}" data-id="${t.id}">
+      <div class="draghandle" tabindex="0" role="button" aria-label="拖动排序（或用上下方向键）" title="按住上下拖动排序">⠿</div>
       <div class="slotnum">${NUMS[i]}</div>
       <button class="check" onclick="toggleTask('${t.id}')" title="${t.done?"标为未完成":"标为完成"}">${t.done?"✓":""}</button>
       <div class="taskmain">
@@ -381,8 +391,6 @@ function render(){
         ${carried?`<div class="badges"><span class="badge">已拖 ${days} 天</span></div>`:""}
       </div>
       <div class="tasktools">
-        ${i>0?`<button class="btn-plain" onclick="moveTask('${t.id}',-1)">↑</button>`:""}
-        ${i<tasks.length-1?`<button class="btn-plain" onclick="moveTask('${t.id}',1)">↓</button>`:""}
         <button class="btn-plain" onclick="editTask('${t.id}')">编辑</button>
         <button class="btn-plain" onclick="delTask('${t.id}')">删除</button>
       </div>
@@ -505,6 +513,103 @@ window.moveTask=(id,dir)=>{
     return obj;
   });
 };
+/* ---------- drag to reorder (touch + mouse, pointer events) ---------- */
+let dragState=null;
+$("slots").addEventListener("pointerdown",e=>{
+  const handle=e.target.closest(".draghandle");
+  if(!handle||busy||dragState)return;
+  const slot=handle.closest(".slot[data-id]");
+  if(!slot)return;
+  const slots=[...$("slots").querySelectorAll(".slot[data-id]")];
+  if(slots.length<2)return;
+  e.preventDefault();
+  const rects=slots.map(el=>{const r=el.getBoundingClientRect();return{top:r.top,height:r.height};});
+  dragState={pointerId:e.pointerId,handle,slot,slots,rects,
+    from:slots.indexOf(slot),target:slots.indexOf(slot),
+    startY:e.clientY,active:false,date:viewDate};
+  try{handle.setPointerCapture(e.pointerId);}catch(_){}
+});
+$("slots").addEventListener("pointermove",e=>{
+  const d=dragState;
+  if(!d||e.pointerId!==d.pointerId)return;
+  const dy=e.clientY-d.startY;
+  if(!d.active){
+    if(Math.abs(dy)<4)return;
+    d.active=true;
+    d.slot.classList.add("dragging");
+    document.body.classList.add("dragging-active");
+  }
+  e.preventDefault();
+  const dragH=d.rects[d.from].height;
+  const centerY=d.rects[d.from].top+dragH/2+dy;
+  let target=0;
+  d.rects.forEach((r,i)=>{if(i!==d.from&&r.top+r.height/2<centerY)target++;});
+  d.target=target;
+  d.slot.style.transform=`translateY(${dy}px) scale(1.01)`;
+  d.slots.forEach((el,i)=>{
+    if(i===d.from)return;
+    const shift=(d.from<i&&i<=target)?-dragH:(target<=i&&i<d.from)?dragH:0;
+    el.style.transform=shift?`translateY(${shift}px)`:"";
+  });
+  // 编号跟着位置走，拖动时实时更新
+  const order=d.slots.map(el=>el.dataset.id);
+  const[moved]=order.splice(d.from,1);order.splice(target,0,moved);
+  order.forEach((id,pos)=>{
+    const el=d.slots.find(x=>x.dataset.id===id);
+    const num=el&&el.querySelector(".slotnum");
+    if(num)num.textContent=NUMS[pos];
+  });
+},{passive:false});
+function endDrag(e,cancelled){
+  const d=dragState;
+  if(!d||(e&&e.pointerId!==d.pointerId))return;
+  dragState=null;
+  document.body.classList.remove("dragging-active");
+  d.slots.forEach(el=>{el.style.transform="";el.classList.remove("dragging");});
+  if(cancelled||!d.active||d.target===d.from){if(d.active)render();return;}
+  const ids=d.slots.map(el=>el.dataset.id);
+  const[moved]=ids.splice(d.from,1);ids.splice(d.target,0,moved);
+  saveOrder(d.date,ids);
+}
+$("slots").addEventListener("pointerup",e=>endDrag(e,false));
+$("slots").addEventListener("pointercancel",e=>endDrag(e,true));
+$("slots").addEventListener("keydown",e=>{
+  const handle=e.target.closest&&e.target.closest(".draghandle");
+  if(!handle)return;
+  const slot=handle.closest(".slot[data-id]");
+  if(!slot)return;
+  if(e.key==="ArrowUp"){e.preventDefault();moveTask(slot.dataset.id,-1);}
+  if(e.key==="ArrowDown"){e.preventDefault();moveTask(slot.dataset.id,1);}
+});
+async function saveOrder(date,ids){
+  // 先本地生效立刻重排，再走 409 安全写入；失败则拉回服务器版本
+  const day=data.days[date];
+  if(day&&Array.isArray(day.tasks)){
+    const byId=new Map(day.tasks.map(t=>[t.id,t]));
+    day.tasks=[...ids.map(id=>byId.get(id)).filter(Boolean),
+               ...day.tasks.filter(t=>!ids.includes(t.id))];
+    cacheLocal();render();
+  }
+  if(busy)return;
+  busy=true;
+  try{
+    await persist("reorder "+date,obj=>{
+      const tasks=ensureDay(obj,date).tasks;
+      const byId=new Map(tasks.map(t=>[t.id,t]));
+      const next=[...ids.map(id=>byId.get(id)).filter(Boolean),
+                  ...tasks.filter(t=>!ids.includes(t.id))];
+      if(next.map(t=>t.id).join()===tasks.map(t=>t.id).join())return null;
+      obj.days[date].tasks=next;
+      return obj;
+    });
+    render();
+  }catch(err){
+    setStatus(err.message,true);
+    try{const fresh=await fetchFresh();data=fresh.data;cacheLocal();}catch(_){}
+    render();
+  }
+  busy=false;
+}
 window.editTask=id=>{
   const t=tasksOf(viewDate).find(x=>x.id===id);if(!t)return;
   const text=prompt("修改这件事：",t.text);if(text===null||!text.trim())return;
