@@ -96,6 +96,8 @@ h2{font-family:var(--serif);font-size:17px;letter-spacing:.14em;margin-bottom:14
 .weekline{color:var(--muted);font-size:13px;margin-top:3px;letter-spacing:.08em}
 .todaybtn{flex:none;padding:8px 14px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ink2);font-size:13.5px}
 .todaybtn.on{color:var(--muted);opacity:.5}
+.tzline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.tzline select{font:inherit;font-size:12.5px;color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 8px;max-width:100%}
 .progress{display:flex;align-items:center;gap:10px;margin:14px 2px 4px}
 .dots{display:flex;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--accent);opacity:.35}
@@ -276,6 +278,20 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
   <div>
     <h1>每日五件事</h1>
     <div class="sub">一天最多五件 · 数据存在你的私有仓库 today-data 里</div>
+    <div class="tzline"><span id="tzInfo"></span>
+      <label>时区 <select id="tzSelect" aria-label="选择时区">
+        <option value="auto">自动（跟随设备）</option>
+        <option value="Europe/Lisbon">Europe/Lisbon · 里斯本</option>
+        <option value="Asia/Shanghai">Asia/Shanghai · 北京</option>
+        <option value="Asia/Singapore">Asia/Singapore · 新加坡</option>
+        <option value="Europe/London">Europe/London · 伦敦</option>
+        <option value="Europe/Berlin">Europe/Berlin · 柏林/苏黎世</option>
+        <option value="America/New_York">America/New_York · 纽约</option>
+        <option value="America/Los_Angeles">America/Los_Angeles · 洛杉矶</option>
+        <option value="Asia/Tokyo">Asia/Tokyo · 东京</option>
+        <option value="Australia/Sydney">Australia/Sydney · 悉尼</option>
+      </select></label>
+    </div>
   </div>
 </header>
 
@@ -352,7 +368,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261215.0038";
+const BUILD_VERSION="20261215.0310";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -381,9 +397,32 @@ const $=id=>document.getElementById(id);
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(msg,err){const el=$("status");el.textContent=msg||"";el.className=err?"err":"";}
 
-/* ---------- dates (local timezone) ---------- */
+/* ---------- dates (user timezone: auto = device, or manual override per device) ---------- */
 function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function todayStr(){return fmt(new Date());}
+function deviceTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"本地时区";}catch(e){return"本地时区";}}
+function tzSetting(){return localStorage.getItem("today_tz")||"auto";}
+function effectiveTz(){const t=tzSetting();return t==="auto"?deviceTz():t;}
+function dateInTz(tz,when){
+  try{
+    const parts=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(when||new Date());
+    const m={};parts.forEach(x=>m[x.type]=x.value);
+    return m.year+"-"+m.month+"-"+m.day;
+  }catch(e){return fmt(when||new Date());}
+}
+function todayStr(){return dateInTz(effectiveTz());}
+function tzLabel(){
+  const t=tzSetting(),eff=effectiveTz();
+  let clock="";
+  try{clock=new Intl.DateTimeFormat("zh-CN",{timeZone:eff,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());}catch(e){}
+  return (t==="auto"?"自动 · ":"手动 · ")+eff+" · 当地时间"+(clock?" "+clock:"");
+}
+function renderTz(){
+  const info=$("tzInfo"),sel=$("tzSelect");if(!info||!sel)return;
+  info.textContent=tzLabel();
+  const t=tzSetting();
+  if(![...sel.options].some(o=>o.value===t)){const o=document.createElement("option");o.value=t;o.textContent=t;sel.appendChild(o);}
+  sel.value=t;
+}
 function parse(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c,12);}
 function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return fmt(d);}
 function diffDays(a,b){return Math.round((parse(b)-parse(a))/86400000);}
@@ -478,6 +517,7 @@ function carryCandidates(){
 /* ---------- rendering ---------- */
 const NUMS=["壹","贰","叁","肆","伍"];
 function render(){
+  renderTz();
   const tasks=tasksOf(viewDate);
   const d=parse(viewDate);
   $("dateMain").textContent=(d.getMonth()+1)+" 月 "+d.getDate()+" 日";
@@ -835,6 +875,12 @@ window.gotoDate=s=>{viewDate=s;calMonth=s.slice(0,7);setStatus("");render();wind
 $("prevDay").onclick=()=>gotoDate(addDays(viewDate,-1));
 $("nextDay").onclick=()=>gotoDate(addDays(viewDate,1));
 $("todayBtn").onclick=()=>gotoDate(todayStr());
+$("tzSelect").onchange=e=>{
+  const wasToday=viewDate===todayStr();
+  try{localStorage.setItem("today_tz",e.target.value);}catch(_){}
+  if(wasToday){viewDate=todayStr();calMonth=viewDate.slice(0,7);}
+  render();
+};
 $("prevMonth").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-2,1,12);calMonth=fmt(d).slice(0,7);renderCalendar();};
 $("nextMonth").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m,1,12);calMonth=fmt(d).slice(0,7);renderCalendar();};
 
