@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="五件事">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f1e7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171512">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>每日五件事</title>
+<style>
+/* today-five · paper & vermillion edition */
+:root{
+  --paper:#f6f1e7;--paper2:#efe7d8;--card:#fffdf7;--card2:#fdf9ef;
+  --ink:#2b2620;--ink2:#5c554a;--muted:#9a9181;--line:#e6dcc8;--line2:#efe6d2;
+  --accent:#b03a2e;--accent-deep:#93301f;--accent-soft:#f6e7e1;--accent-glow:rgba(176,58,46,.14);
+  --shadow:0 1px 2px rgba(84,66,40,.05),0 8px 28px -12px rgba(84,66,40,.18);
+  --shadow-hero:0 2px 4px rgba(84,66,40,.06),0 24px 48px -20px rgba(120,72,40,.35);
+  --serif:"Songti SC","STSong","Noto Serif SC",Georgia,"SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#171512;--paper2:#1d1a16;--card:#211e1a;--card2:#26221d;
+    --ink:#ece4d4;--ink2:#b8ae9c;--muted:#7e7666;--line:#35302a;--line2:#2c2822;
+    --accent:#d96a55;--accent-deep:#e07a63;--accent-soft:#38241f;--accent-glow:rgba(217,106,85,.16);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.55);
+    --shadow-hero:0 2px 4px rgba(0,0,0,.35),0 26px 52px -22px rgba(0,0,0,.7);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:var(--sans);color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(1100px 520px at 85% -8%,var(--accent-glow),transparent 60%),
+    radial-gradient(900px 600px at -10% 12%,rgba(196,154,92,.10),transparent 55%),
+    linear-gradient(180deg,var(--paper),var(--paper2));
+  padding:max(24px,env(safe-area-inset-top)) 16px calc(64px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:620px;margin:0 auto}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+header{display:flex;align-items:flex-end;gap:14px;margin:4px 2px 22px;animation:rise .5s ease both}
+.seal{
+  flex:none;width:46px;height:46px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;
+  font-family:var(--serif);font-size:24px;font-weight:700;line-height:1;
+  box-shadow:0 6px 16px -6px rgba(147,48,31,.65),inset 0 1px 0 rgba(255,255,255,.25);
+  transform:rotate(-3deg);
+}
+h1{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.14em;line-height:1.15}
+.sub{color:var(--muted);font-size:13px;margin-top:5px;letter-spacing:.04em}
+.card{
+  background:linear-gradient(180deg,var(--card),var(--card2));
+  border:1px solid var(--line);border-radius:18px;padding:20px;
+  margin-bottom:16px;box-shadow:var(--shadow);animation:rise .55s ease both;
+}
+input[type=text],input[type=password]{
+  width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+  font-size:16px;font-family:inherit;color:var(--ink);background:transparent;
+  transition:border-color .18s,box-shadow .18s,background .18s;outline:none;
+}
+input::placeholder{color:var(--muted)}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:var(--card)}
+input:disabled{opacity:.55}
+.row{display:flex;gap:10px;margin-top:12px;align-items:stretch}
+.row input{flex:1;min-width:0}
+button{border:none;border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer;font-family:inherit;transition:transform .12s,box-shadow .18s,background .18s,opacity .18s;color:var(--ink)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default}
+.btn-primary{
+  background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;font-weight:600;letter-spacing:.12em;
+  box-shadow:0 8px 20px -8px rgba(147,48,31,.7),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.btn-ghost{background:var(--accent-soft);color:var(--accent);font-weight:600;letter-spacing:.06em}
+.btn-plain{background:transparent;color:var(--muted);padding:6px 8px;font-size:13px;border-radius:8px}
+.btn-plain:hover{color:var(--accent);background:var(--accent-soft)}
+#status{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}
+#status.err{color:var(--accent)}
+.hidden{display:none!important}
+#setup p{font-size:14px;line-height:1.8;color:var(--ink2);margin-bottom:12px}
+#setupStatus{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}
+h2{font-family:var(--serif);font-size:17px;letter-spacing:.14em;margin-bottom:14px}
+/* date nav */
+.datenav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.datenav .arrow{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:19px;display:grid;place-items:center;padding:0}
+.datecenter{flex:1;text-align:center;min-width:0}
+.dateline{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.06em}
+.dateline .rel{color:var(--accent);font-size:14px;margin-left:8px;letter-spacing:.1em}
+.weekline{color:var(--muted);font-size:13px;margin-top:3px;letter-spacing:.08em}
+.todaybtn{flex:none;padding:8px 14px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ink2);font-size:13.5px}
+.todaybtn.on{color:var(--muted);opacity:.5}
+.progress{display:flex;align-items:center;gap:10px;margin:14px 2px 4px}
+.dots{display:flex;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--accent);opacity:.35}
+.dot.planned{opacity:.75;background:var(--accent-soft)}
+.dot.done{opacity:1;background:var(--accent)}
+.progress-text{font-size:13px;color:var(--muted);letter-spacing:.05em}
+/* task slots */
+.slot{display:flex;gap:12px;align-items:flex-start;padding:15px 2px;border-bottom:1px dashed var(--line);animation:rise .35s ease both}
+.slot:last-of-type{border-bottom:none}
+.slotnum{flex:none;width:26px;height:26px;margin-top:1px;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--serif);font-size:14px;font-weight:700;color:var(--accent);background:var(--accent-soft)}
+.slot.empty .slotnum{color:var(--muted);background:transparent;border:1px dashed var(--line)}
+.check{flex:none;width:28px;height:28px;margin-top:0;border-radius:50%;border:2px solid var(--line);
+  background:transparent;display:grid;place-items:center;padding:0;color:#fdf3e7;font-size:15px;line-height:1}
+.check:hover{border-color:var(--accent)}
+.slot.done .check{background:linear-gradient(145deg,#c24534,var(--accent-deep));border-color:transparent}
+.taskmain{flex:1;min-width:0}
+.tasktext{font-family:var(--serif);font-size:17.5px;line-height:1.55;word-break:break-word;cursor:pointer}
+.slot.done .tasktext{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:1.5px}
+.tasknote{margin-top:3px;color:var(--ink2);font-size:13.5px;line-height:1.6;word-break:break-word}
+.badges{margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 9px;letter-spacing:.04em}
+.emptytext{color:var(--muted);font-family:var(--serif);font-size:15px;letter-spacing:.06em;padding-top:3px}
+.tasktools{flex:none;display:flex;flex-direction:column;gap:0;margin:-4px -6px 0 0}
+.tasktools button{padding:3px 8px;font-size:12.5px}
+.fullmsg{margin-top:14px;font-size:13.5px;line-height:1.7;color:var(--ink2);background:var(--accent-soft);
+  border-radius:12px;padding:11px 14px;font-family:var(--serif)}
+/* carry-over */
+#carryCard{border-color:var(--accent);box-shadow:var(--shadow-hero)}
+#carryCard h2{color:var(--accent)}
+#carryCard p{font-size:14px;line-height:1.75;color:var(--ink2);margin-bottom:6px}
+.carryitem{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px dashed var(--line)}
+.carryitem:last-of-type{border-bottom:none}
+.carryitem input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.carryitem .t{flex:1;font-family:var(--serif);font-size:16px;word-break:break-word}
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead .m{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.1em}
+.calhead button{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:17px;padding:0;display:grid;place-items:center}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calgrid .dow{font-size:12px;color:var(--muted);padding:4px 0;letter-spacing:.1em}
+.calday{border-radius:11px;padding:7px 0 6px;cursor:pointer;border:1px solid transparent;background:transparent;font-size:15px}
+.calday .n{font-family:var(--serif);font-weight:600}
+.calday .c{font-size:10.5px;color:var(--muted);margin-top:1px;min-height:13px}
+.calday.has{background:var(--card2);border-color:var(--line2)}
+.calday.alldone .c{color:var(--accent);font-weight:700}
+.calday.today{border-color:var(--accent)}
+.calday.selected{background:var(--accent-soft);border-color:var(--accent)}
+.calday.dim{opacity:.32}
+.stats{display:flex;gap:10px;margin-top:16px}
+.stat{flex:1;text-align:center;background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:12px 6px}
+.stat .v{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--accent)}
+.stat .k{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.06em}
+footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;margin-top:30px;font-family:var(--serif)}
+#updateBanner{
+  position:fixed;left:50%;transform:translateX(-50%);z-index:50;
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  background:var(--ink);color:var(--paper);border-radius:999px;
+  padding:11px 20px;font-size:14px;font-weight:600;letter-spacing:.04em;
+  box-shadow:0 12px 32px -10px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;animation:rise .4s ease both;
+}
+@media (min-width:760px){body{padding-top:48px}h1{font-size:31px}.card{padding:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="seal">五</div>
+  <div>
+    <h1>每日五件事</h1>
+    <div class="sub">一天最多五件 · 数据存在你的私有仓库 today-data 里</div>
+  </div>
+</header>
+
+<div class="card hidden" id="setup">
+  <h2>第一次使用：连接你的数据仓库</h2>
+  <p>需要一个 GitHub 访问令牌（fine-grained token），只授权 <b>today-data</b> 这一个仓库的 Contents 读写。令牌只存在这台设备的浏览器里，不会上传到任何地方。如果你已经有给碎片/图片/YouTube 工具用的令牌，把它编辑一下、勾上 today-data，就能用同一个。</p>
+  <p>新生成的方法：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token。Repository access 选 <b>Only select repositories → today-data</b>；Permissions 里 <b>Contents 选 Read and write</b>，其余不动；过期时间选长一点（比如 1 年）。</p>
+  <input type="password" id="tokenInput" placeholder="粘贴令牌（github_pat_ 开头）" autocomplete="off">
+  <div class="row"><button class="btn-primary" id="connectBtn">连接</button></div>
+  <div id="setupStatus"></div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="card hidden" id="carryCard">
+    <h2>昨天没做完的</h2>
+    <p id="carryText"></p>
+    <div id="carryList"></div>
+    <div class="row">
+      <button class="btn-primary" id="carryBtn">带到今天</button>
+      <button class="btn-ghost" id="carryDismissBtn">不用了，放下</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="datenav">
+      <button class="arrow" id="prevDay" title="前一天">‹</button>
+      <div class="datecenter">
+        <div class="dateline"><span id="dateMain"></span><span class="rel" id="dateRel"></span></div>
+        <div class="weekline" id="dateWeek"></div>
+      </div>
+      <button class="todaybtn" id="todayBtn">今天</button>
+      <button class="arrow" id="nextDay" title="后一天">›</button>
+    </div>
+    <div class="progress">
+      <div class="dots" id="dots"></div>
+      <div class="progress-text" id="progressText"></div>
+    </div>
+    <div id="slots"></div>
+    <div class="row" id="addRow">
+      <input type="text" id="addInput" placeholder="加一件事，回车确认" enterkeyhint="done" autocomplete="off">
+      <button class="btn-primary" id="addBtn">加上</button>
+    </div>
+    <div class="fullmsg hidden" id="fullMsg">这一天已经满五件了。想加新的，先删掉或放下一件——五件是上限，不是目标。</div>
+    <div id="status"></div>
+  </div>
+
+  <div class="card">
+    <div class="calhead">
+      <button id="prevMonth" title="上个月">‹</button>
+      <div class="m" id="calTitle"></div>
+      <button id="nextMonth" title="下个月">›</button>
+    </div>
+    <div class="calgrid" id="calGrid"></div>
+    <div class="stats" id="stats"></div>
+    <div class="row">
+      <button class="btn-ghost" id="exportBtn">导出 Markdown</button>
+      <button class="btn-plain" id="disconnectBtn">断开连接（清除本机令牌）</button>
+    </div>
+  </div>
+</div>
+<footer>少 即 是 多</footer>
+</div>
+<div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
+<script>
+// 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
+const BUILD_VERSION="20261214.0933";
+let updateBannerShown=false;
+async function checkForUpdate(){
+  if(updateBannerShown)return;
+  try{
+    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(d.version&&d.version!==BUILD_VERSION){
+      updateBannerShown=true;
+      const b=document.getElementById("updateBanner");
+      b.classList.remove("hidden");
+      b.onclick=()=>location.replace(location.pathname+"?v="+encodeURIComponent(d.version));
+    }
+  }catch(e){}
+}
+checkForUpdate();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate();});
+window.addEventListener("pageshow",checkForUpdate);
+
+const OWNER="wanfanghou",REPO="today-data",PATH="data.json",MAX=5;
+let token=localStorage.getItem("today_token")||"";
+let data={version:1,days:{},dismissed:{}};
+let viewDate=todayStr(),calMonth=viewDate.slice(0,7);
+const $=id=>document.getElementById(id);
+const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(msg,err){const el=$("status");el.textContent=msg||"";el.className=err?"err":"";}
+
+/* ---------- dates (local timezone) ---------- */
+function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayStr(){return fmt(new Date());}
+function parse(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c,12);}
+function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return fmt(d);}
+function diffDays(a,b){return Math.round((parse(b)-parse(a))/86400000);}
+const WEEK=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+function relLabel(s){
+  const n=diffDays(todayStr(),s);
+  return n===0?"今天":n===1?"明天":n===-1?"昨天":n>1?n+" 天后":(-n)+" 天前";
+}
+
+/* ---------- GitHub storage: 409-safe read-merge-write ---------- */
+function b64encode(str){const bytes=new TextEncoder().encode(str);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin);}
+function b64decode(b64){const bin=atob(b64.replace(/\n/g,""));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));}
+async function api(method,body){
+  const url=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`+(method==="GET"?"?t="+Date.now():"");
+  const r=await fetch(url,{method,cache:"no-store",
+    headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+    body:body?JSON.stringify(body):undefined});
+  if(!r.ok){const e=new Error("GitHub 返回 "+r.status+(r.status===401?"（令牌无效或过期）":r.status===404?"（仓库或文件不存在，检查令牌是否勾上了 today-data）":""));e.status=r.status;throw e;}
+  return r.json();
+}
+function normalize(d){
+  if(!d||typeof d!=="object")d={};
+  if(!d.days||typeof d.days!=="object")d.days={};
+  if(!d.dismissed||typeof d.dismissed!=="object")d.dismissed={};
+  d.version=1;
+  return d;
+}
+async function fetchFresh(){
+  const d=await api("GET");
+  return{sha:d.sha,data:normalize(JSON.parse(b64decode(d.content)))};
+}
+async function load(){
+  try{
+    const fresh=await fetchFresh();
+    data=fresh.data;
+  }catch(e){
+    if(e.status!==404)throw e;
+    // data.json 还不存在：尝试创建种子（仓库在令牌范围内时可成功）
+    const seed={version:1,days:{},dismissed:{}};
+    await api("PUT",{message:"init today-data",content:b64encode(JSON.stringify(seed,null,2))});
+    data=seed;
+  }
+  cacheLocal();
+}
+function cacheLocal(){try{localStorage.setItem("today_cache",JSON.stringify(data));}catch(e){}}
+let writeQueue=Promise.resolve();
+function persist(msg,mutator){
+  const run=()=>writeWithRetry(msg,mutator);
+  const p=writeQueue.then(run,run);
+  writeQueue=p.catch(()=>{});
+  return p;
+}
+async function writeWithRetry(msg,mutator){
+  let lastErr=null;
+  for(let attempt=0;attempt<3;attempt++){
+    if(attempt)await new Promise(r=>setTimeout(r,400*attempt));
+    const fresh=await fetchFresh();
+    const next=mutator(JSON.parse(JSON.stringify(fresh.data)));
+    if(next===null){data=fresh.data;cacheLocal();return{noop:true};}
+    try{
+      await api("PUT",{message:msg||"update today-five",content:b64encode(JSON.stringify(next,null,2)),sha:fresh.sha});
+      data=next;cacheLocal();
+      return{noop:false};
+    }catch(e){
+      lastErr=e;
+      if(e.status!==409)throw e;
+    }
+  }
+  throw new Error("保存冲突：数据刚被其他设备更新，已自动重试仍未成功，请刷新页面后再试一次。");
+}
+
+/* ---------- model helpers ---------- */
+function tasksOf(date){const d=data.days[date];return d&&Array.isArray(d.tasks)?d.tasks:[];}
+function ensureDay(obj,date){
+  if(!obj.days[date])obj.days[date]={tasks:[]};
+  if(!Array.isArray(obj.days[date].tasks))obj.days[date].tasks=[];
+  return obj.days[date];
+}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+// 找最近一个有未完成任务的过去日期，返回其中还没带过来、也没被放下的任务
+function carryCandidates(){
+  const today=todayStr();
+  const past=Object.keys(data.days).filter(d=>d<today&&tasksOf(d).some(t=>!t.done)).sort();
+  if(!past.length)return{from:null,items:[]};
+  const from=past[past.length-1];
+  const inToday=new Set(tasksOf(today).map(t=>t.origin_id||t.id));
+  const dismissed=new Set(data.dismissed[today]||[]);
+  const items=tasksOf(from).filter(t=>!t.done&&!inToday.has(t.origin_id||t.id)&&!dismissed.has(t.origin_id||t.id));
+  return{from,items};
+}
+
+/* ---------- rendering ---------- */
+const NUMS=["壹","贰","叁","肆","伍"];
+function render(){
+  const tasks=tasksOf(viewDate);
+  const d=parse(viewDate);
+  $("dateMain").textContent=(d.getMonth()+1)+" 月 "+d.getDate()+" 日";
+  $("dateRel").textContent=viewDate===todayStr()?"":relLabel(viewDate);
+  $("dateWeek").textContent=d.getFullYear()+" 年 · "+WEEK[d.getDay()];
+  $("todayBtn").className="todaybtn"+(viewDate===todayStr()?" on":"");
+  const done=tasks.filter(t=>t.done).length;
+  $("dots").innerHTML=Array.from({length:MAX},(_,i)=>
+    `<div class="dot ${i<done?"done":i<tasks.length?"planned":""}"></div>`).join("");
+  $("progressText").textContent=tasks.length
+    ?`规划 ${tasks.length} 件 · 完成 ${done} 件${done===tasks.length?"，全做完了 🎉":""}`
+    :(viewDate<todayStr()?"这一天没有规划":viewDate===todayStr()?"今天想做哪几件？最多五件":"提前规划，最多五件");
+  let html="";
+  tasks.forEach((t,i)=>{
+    const carried=t.origin_date&&t.origin_date<viewDate;
+    const days=carried?diffDays(t.origin_date,viewDate):0;
+    html+=`<div class="slot ${t.done?"done":""}">
+      <div class="slotnum">${NUMS[i]}</div>
+      <button class="check" onclick="toggleTask('${t.id}')" title="${t.done?"标为未完成":"标为完成"}">${t.done?"✓":""}</button>
+      <div class="taskmain">
+        <div class="tasktext" onclick="toggleTask('${t.id}')">${esc(t.text)}</div>
+        ${t.note?`<div class="tasknote">${esc(t.note)}</div>`:""}
+        ${carried?`<div class="badges"><span class="badge">已拖 ${days} 天</span></div>`:""}
+      </div>
+      <div class="tasktools">
+        ${i>0?`<button class="btn-plain" onclick="moveTask('${t.id}',-1)">↑</button>`:""}
+        ${i<tasks.length-1?`<button class="btn-plain" onclick="moveTask('${t.id}',1)">↓</button>`:""}
+        <button class="btn-plain" onclick="editTask('${t.id}')">编辑</button>
+        <button class="btn-plain" onclick="delTask('${t.id}')">删除</button>
+      </div>
+    </div>`;
+  });
+  for(let i=tasks.length;i<MAX;i++){
+    html+=`<div class="slot empty"><div class="slotnum">${NUMS[i]}</div><div class="emptytext">${i===tasks.length?"空着也是一种规划":""}</div></div>`;
+  }
+  $("slots").innerHTML=html;
+  const full=tasks.length>=MAX;
+  $("addRow").classList.toggle("hidden",full);
+  $("fullMsg").classList.toggle("hidden",!full);
+  renderCarry();
+  renderCalendar();
+  renderStats();
+}
+function renderCarry(){
+  const card=$("carryCard");
+  if(viewDate!==todayStr()){card.classList.add("hidden");return;}
+  const{from,items}=carryCandidates();
+  if(!items.length){card.classList.add("hidden");return;}
+  const room=MAX-tasksOf(todayStr()).length;
+  card.classList.remove("hidden");
+  $("carryText").textContent=`${relLabel(from)}（${from}）还有 ${items.length} 件没做完。带到今天会占今天的名额${room<items.length?`，今天只剩 ${room} 个位置`:""}；放下也没关系，它会留在那一天的记录里。`;
+  $("carryList").innerHTML=items.map((t,i)=>`
+    <label class="carryitem">
+      <input type="checkbox" class="carryCheck" value="${t.origin_id||t.id}" ${i<room?"checked":""}>
+      <span class="t">${esc(t.text)}</span>
+      ${t.origin_date&&t.origin_date<from?`<span class="badge">已拖 ${diffDays(t.origin_date,todayStr())} 天</span>`:""}
+    </label>`).join("");
+  $("carryBtn").disabled=room<=0;
+}
+function renderCalendar(){
+  const[y,m]=calMonth.split("-").map(Number);
+  $("calTitle").textContent=y+" 年 "+m+" 月";
+  const first=new Date(y,m-1,1,12);
+  const startOffset=(first.getDay()+6)%7; // 周一为一周之首
+  const daysInMonth=new Date(y,m,0).getDate();
+  let html=["一","二","三","四","五","六","日"].map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<startOffset;i++)html+="<div></div>";
+  for(let day=1;day<=daysInMonth;day++){
+    const s=fmt(new Date(y,m-1,day,12));
+    const tasks=tasksOf(s),done=tasks.filter(t=>t.done).length;
+    const cls=["calday",tasks.length?"has":"",tasks.length&&done===tasks.length?"alldone":"",
+      s===todayStr()?"today":"",s===viewDate?"selected":""].join(" ");
+    html+=`<button class="${cls}" onclick="gotoDate('${s}')"><div class="n">${day}</div><div class="c">${tasks.length?done+"/"+tasks.length:""}</div></button>`;
+  }
+  $("calGrid").innerHTML=html;
+}
+function rate(daysBack){
+  let planned=0,done=0;
+  for(let i=0;i<daysBack;i++){
+    const tasks=tasksOf(addDays(todayStr(),-i));
+    planned+=tasks.length;done+=tasks.filter(t=>t.done).length;
+  }
+  return planned?Math.round(done/planned*100)+"%":"—";
+}
+function renderStats(){
+  let totalDone=0,totalPlanned=0;
+  for(const s of Object.keys(data.days)){
+    const tasks=tasksOf(s);totalPlanned+=tasks.length;totalDone+=tasks.filter(t=>t.done).length;
+  }
+  $("stats").innerHTML=`
+    <div class="stat"><div class="v">${rate(7)}</div><div class="k">近 7 天完成率</div></div>
+    <div class="stat"><div class="v">${rate(30)}</div><div class="k">近 30 天完成率</div></div>
+    <div class="stat"><div class="v">${totalDone}</div><div class="k">累计完成（共规划 ${totalPlanned}）</div></div>`;
+}
+
+/* ---------- actions ---------- */
+let busy=false;
+async function mutate(msg,fn,okMsg){
+  if(busy)return;
+  busy=true;
+  try{await persist(msg,fn);render();if(okMsg)setStatus(okMsg);}
+  catch(e){setStatus(e.message,true);render();}
+  busy=false;
+}
+window.gotoDate=s=>{viewDate=s;calMonth=s.slice(0,7);setStatus("");render();window.scrollTo({top:0,behavior:"smooth"});};
+$("prevDay").onclick=()=>gotoDate(addDays(viewDate,-1));
+$("nextDay").onclick=()=>gotoDate(addDays(viewDate,1));
+$("todayBtn").onclick=()=>gotoDate(todayStr());
+$("prevMonth").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-2,1,12);calMonth=fmt(d).slice(0,7);renderCalendar();};
+$("nextMonth").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m,1,12);calMonth=fmt(d).slice(0,7);renderCalendar();};
+
+async function addTask(){
+  const text=$("addInput").value.trim();
+  if(!text)return;
+  if(tasksOf(viewDate).length>=MAX){setStatus("这一天已经满五件了。",true);return;}
+  const date=viewDate;
+  const entry={id:newId(),origin_id:null,text,note:"",done:false,origin_date:date,created_at:new Date().toISOString()};
+  entry.origin_id=entry.id;
+  $("addInput").value="";
+  await mutate("add task "+date,obj=>{
+    const day=ensureDay(obj,date);
+    if(day.tasks.length>=MAX)return null;
+    if(!day.tasks.some(t=>t.id===entry.id))day.tasks.push(entry);
+    return obj;
+  },"加上了。");
+  $("addInput").focus();
+}
+$("addBtn").onclick=addTask;
+$("addInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+
+window.toggleTask=id=>{
+  const date=viewDate;
+  mutate("toggle task "+date,obj=>{
+    const t=ensureDay(obj,date).tasks.find(x=>x.id===id);
+    if(!t)return null;
+    t.done=!t.done;t.done_at=t.done?new Date().toISOString():null;
+    return obj;
+  });
+};
+window.moveTask=(id,dir)=>{
+  const date=viewDate;
+  mutate("reorder "+date,obj=>{
+    const tasks=ensureDay(obj,date).tasks;
+    const i=tasks.findIndex(x=>x.id===id),j=i+dir;
+    if(i<0||j<0||j>=tasks.length)return null;
+    [tasks[i],tasks[j]]=[tasks[j],tasks[i]];
+    return obj;
+  });
+};
+window.editTask=id=>{
+  const t=tasksOf(viewDate).find(x=>x.id===id);if(!t)return;
+  const text=prompt("修改这件事：",t.text);if(text===null||!text.trim())return;
+  const note=prompt("备注（可空）：",t.note||"");if(note===null)return;
+  const date=viewDate;
+  mutate("edit task "+date,obj=>{
+    const x=ensureDay(obj,date).tasks.find(v=>v.id===id);
+    if(!x)return null;
+    x.text=text.trim();x.note=note.trim();
+    return obj;
+  },"已保存。");
+};
+window.delTask=id=>{
+  const t=tasksOf(viewDate).find(x=>x.id===id);if(!t)return;
+  if(!confirm("删掉这件事？\n\n"+t.text))return;
+  const date=viewDate;
+  mutate("delete task "+date,obj=>{
+    const day=ensureDay(obj,date);
+    if(!day.tasks.some(x=>x.id===id))return null;
+    day.tasks=day.tasks.filter(x=>x.id!==id);
+    return obj;
+  },"已删除。");
+};
+$("carryBtn").onclick=()=>{
+  const{from,items}=carryCandidates();
+  const checked=new Set([...document.querySelectorAll(".carryCheck:checked")].map(el=>el.value));
+  const chosen=items.filter(t=>checked.has(t.origin_id||t.id));
+  if(!chosen.length){setStatus("先勾选要带过来的。",true);return;}
+  const today=todayStr();
+  const room=MAX-tasksOf(today).length;
+  if(chosen.length>room){setStatus(`今天只剩 ${room} 个位置，少勾选几件，或先删掉今天的一件。`,true);return;}
+  mutate("carry over to "+today,obj=>{
+    const day=ensureDay(obj,today);
+    const existing=new Set(day.tasks.map(t=>t.origin_id||t.id));
+    for(const t of chosen){
+      const oid=t.origin_id||t.id;
+      if(existing.has(oid)||day.tasks.length>=MAX)continue;
+      day.tasks.push({id:newId(),origin_id:oid,text:t.text,note:t.note||"",done:false,
+        origin_date:t.origin_date||from,created_at:new Date().toISOString()});
+    }
+    return obj;
+  },"带过来了。");
+};
+$("carryDismissBtn").onclick=()=>{
+  const{items}=carryCandidates();
+  const today=todayStr();
+  const ids=items.map(t=>t.origin_id||t.id);
+  mutate("dismiss carry "+today,obj=>{
+    const set=new Set(obj.dismissed[today]||[]);
+    ids.forEach(id=>set.add(id));
+    obj.dismissed[today]=[...set];
+    return obj;
+  },"放下了。");
+};
+$("exportBtn").onclick=()=>{
+  const dates=Object.keys(data.days).sort().reverse();
+  const md="# 每日五件事\n\n"+dates.map(s=>{
+    const tasks=tasksOf(s);if(!tasks.length)return"";
+    return `## ${s}（${WEEK[parse(s).getDay()]}）\n\n`+
+      tasks.map(t=>`- [${t.done?"x":" "}] ${t.text}${t.note?" —— "+t.note:""}${t.origin_date&&t.origin_date<s?`（已拖 ${diffDays(t.origin_date,s)} 天）`:""}`).join("\n")+"\n";
+  }).filter(Boolean).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));
+  a.download="today-five.md";a.click();URL.revokeObjectURL(a.href);
+};
+$("disconnectBtn").onclick=()=>{
+  if(!confirm("清除这台设备上保存的令牌？数据还在你的仓库里，不受影响。"))return;
+  localStorage.removeItem("today_token");localStorage.removeItem("today_cache");location.reload();
+};
+$("connectBtn").onclick=async()=>{
+  token=$("tokenInput").value.trim();
+  if(!token)return;
+  $("setupStatus").textContent="连接中…";
+  try{
+    await load();
+    localStorage.setItem("today_token",token);
+    start();
+  }catch(e){$("setupStatus").textContent=e.message;$("setupStatus").style.color="var(--accent)";}
+};
+function start(){
+  $("setup").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  render();
+}
+document.addEventListener("visibilitychange",async()=>{
+  // 回到前台时刷新数据（跨天时自动切到新的一天，昨天的未完成会出现带过来提示）
+  if(document.hidden||!token||$("app").classList.contains("hidden"))return;
+  const wasToday=viewDate===addDays(todayStr(),-1);
+  try{
+    const fresh=await fetchFresh();data=fresh.data;cacheLocal();
+    if(wasToday)viewDate=todayStr();
+    render();
+  }catch(e){}
+});
+(async()=>{
+  if(!token){$("setup").classList.remove("hidden");return;}
+  try{await load();start();}
+  catch(e){
+    // 网络/同步失败时先用本机缓存看，写入会在恢复后照常进行
+    try{
+      const cached=JSON.parse(localStorage.getItem("today_cache")||"null");
+      if(cached){data=normalize(cached);start();setStatus("暂时连不上 GitHub，先显示本机缓存；改动可能保存失败，联网后刷新。",true);return;}
+    }catch(_){}
+    $("setup").classList.remove("hidden");
+    $("setupStatus").textContent=e.message+" 请重新粘贴令牌。";
+  }
+})();
+</script>
+</body>
+</html>
