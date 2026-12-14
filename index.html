@@ -158,6 +158,33 @@ body.dragging-active{user-select:none;-webkit-user-select:none;cursor:grabbing;o
 .stat{flex:1;text-align:center;background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:12px 6px}
 .stat .v{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--accent)}
 .stat .k{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.06em}
+
+/* statistics view */
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.st-box{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:13px 14px}
+.st-v{font-family:var(--serif);font-size:25px;font-weight:700;color:var(--accent);line-height:1.15;word-break:break-word}
+.st-k{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.06em}
+.st-sub{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.55}
+.st-h{font-family:var(--serif);font-size:15.5px;font-weight:700;letter-spacing:.12em;margin:20px 0 11px}
+.st-row{display:grid;grid-template-columns:minmax(74px,118px) 1fr auto;gap:9px;align-items:center;margin:8px 0;font-size:13px}
+.st-lab{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-track{height:10px;background:var(--line2);border-radius:999px;overflow:hidden}
+.st-fill{height:100%;min-width:2px;border-radius:999px;background:linear-gradient(90deg,#c97b3f,var(--accent))}
+.st-num{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.st-cols{display:flex;align-items:flex-end;gap:2px;height:92px;padding-top:6px;border-bottom:1px dashed var(--line)}
+.st-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.st-colbar{background:linear-gradient(180deg,#c24534,var(--accent-deep));border-radius:3px 3px 0 0;min-height:2px}
+.st-colbar.zero{background:var(--line2)}
+.st-xlab{display:flex;gap:2px;margin-top:5px}
+.st-xlab span{flex:1;min-width:0;text-align:center;font-size:10px;color:var(--muted);overflow:hidden;white-space:nowrap}
+.st-note{font-size:12px;color:var(--muted);line-height:1.75;margin-top:14px}
+.st-toggle{display:flex;gap:8px;margin:2px 0 14px}
+.st-chip{padding:7px 16px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ink2);font-size:13.5px}
+.st-chip.on{background:var(--accent);border-color:var(--accent);color:#fdf3e7;font-weight:600}
+.st-listrow{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.st-listrow:last-child{border-bottom:none}
+.st-listrow .t{flex:1;min-width:0;font-family:var(--serif);line-height:1.5;word-break:break-word}
+.st-listrow .m{flex:none;color:var(--muted);font-size:12.5px;white-space:nowrap}
 footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;margin-top:30px;font-family:var(--serif)}
 #updateBanner{
   position:fixed;left:50%;transform:translateX(-50%);z-index:50;
@@ -235,13 +262,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
       <button class="btn-plain" id="disconnectBtn">断开连接（清除本机令牌）</button>
     </div>
   </div>
+
+  <div class="card">
+    <h2>统计</h2>
+    <div id="statsDetail"></div>
+  </div>
 </div>
 <footer>少 即 是 多</footer>
 </div>
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261214.1005";
+const BUILD_VERSION="20261214.2048";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -458,6 +490,127 @@ function renderStats(){
     <div class="stat"><div class="v">${rate(7)}</div><div class="k">近 7 天完成率</div></div>
     <div class="stat"><div class="v">${rate(30)}</div><div class="k">近 30 天完成率</div></div>
     <div class="stat"><div class="v">${totalDone}</div><div class="k">累计完成（共规划 ${totalPlanned}）</div></div>`;
+  renderStatsDetail();
+}
+
+
+/* ---------- statistics detail (read-only, from existing day records) ---------- */
+let statsRange="30";
+window.setStatsRange=r=>{statsRange=r;renderStats();};
+function stBars(rows){
+  const max=Math.max(1,...rows.map(r=>r.value));
+  return rows.map(r=>`<div class="st-row"><div class="st-lab" title="${esc(r.label)}">${esc(r.label)}</div>
+    <div class="st-track"><div class="st-fill" style="width:${Math.round(r.value/max*100)}%"></div></div>
+    <div class="st-num">${esc(r.num)}</div></div>`).join("");
+}
+function stCols(buckets){
+  const max=Math.max(1,...buckets.map(b=>b.value));
+  return `<div class="st-cols">`+buckets.map(b=>
+    `<div class="st-col" title="${esc(b.label)}：${esc(b.tip||b.value)}"><div class="st-colbar${b.value?"":" zero"}" style="height:${Math.max(2,Math.round(b.value/max*100))}%"></div></div>`).join("")+
+    `</div><div class="st-xlab">`+buckets.map(b=>
+    `<span>${b.show?esc(b.short):""}</span>`).join("")+"</div>";
+}
+function renderStatsDetail(){
+  const el=$("statsDetail");if(!el)return;
+  const today=todayStr();
+  const dates=Object.keys(data.days).filter(s=>s<=today&&tasksOf(s).length).sort();
+  if(!dates.length){
+    el.innerHTML='<div class="st-note">还没有记录。规划第一天之后，这里会出现完成率、连续天数和拖延排行。</div>';
+    return;
+  }
+  const doneOf=s=>tasksOf(s).filter(t=>t.done).length;
+  const plannedOf=s=>tasksOf(s).length;
+  let allP=0,allD=0;
+  for(const s of dates){allP+=plannedOf(s);allD+=doneOf(s);}
+  const allRate=allP?Math.round(allD/allP*100)+"%":"—";
+  // streaks: today not yet qualifying doesn't break the streak (day isn't over)
+  function streak(pred){
+    let s=pred(today)?today:addDays(today,-1),n=0;
+    while(pred(s)){n++;s=addDays(s,-1);}
+    return n;
+  }
+  const streakDone=streak(s=>doneOf(s)>=1);
+  const isFull5=s=>plannedOf(s)>=MAX&&doneOf(s)>=MAX;
+  const streakFull5=streak(isFull5);
+  const totalFull5=dates.filter(isFull5).length;
+  const allDoneDays=dates.filter(s=>doneOf(s)===plannedOf(s)).length;
+  const calDays=diffDays(dates[0],today)+1;
+  const avgP=(allP/dates.length).toFixed(1),avgD=(allD/dates.length).toFixed(1);
+  // weekday completion within range
+  const rangeDates=statsRange==="30"?dates.filter(s=>diffDays(s,today)<30):dates;
+  const wd=Array.from({length:7},()=>({p:0,d:0})); // index 0=Mon
+  for(const s of rangeDates){
+    const i=(parse(s).getDay()+6)%7;
+    wd[i].p+=plannedOf(s);wd[i].d+=doneOf(s);
+  }
+  const wdRows=["周一","周二","周三","周四","周五","周六","周日"].map((label,i)=>({
+    label,value:wd[i].p?wd[i].d/wd[i].p*100:0,
+    num:wd[i].p?Math.round(wd[i].d/wd[i].p*100)+"% · "+wd[i].d+"/"+wd[i].p:"无记录"}));
+  // time chart
+  let buckets,chartTitle;
+  if(statsRange==="30"){
+    chartTitle="近 30 天每天完成件数";
+    buckets=[];
+    for(let i=29;i>=0;i--){
+      const s=addDays(today,-i),d=parse(s);
+      buckets.push({label:s,short:(d.getMonth()+1)+"/"+d.getDate(),
+        show:i===29||i===15||i===0,value:doneOf(s),
+        tip:"完成 "+doneOf(s)+" / 规划 "+plannedOf(s)});
+    }
+  }else{
+    chartTitle="每周完成件数（全部）";
+    const byWeek=new Map();
+    for(const s of dates){
+      const mon=addDays(s,-((parse(s).getDay()+6)%7));
+      const w=byWeek.get(mon)||{p:0,d:0};
+      w.p+=plannedOf(s);w.d+=doneOf(s);byWeek.set(mon,w);
+    }
+    buckets=[...byWeek.entries()].sort().slice(-16).map(([mon,w])=>{
+      const d=parse(mon);
+      return{label:mon+" 那周",short:(d.getMonth()+1)+"/"+d.getDate(),show:true,
+        value:w.d,tip:"完成 "+w.d+" / 规划 "+w.p};
+    });
+  }
+  // most carried-over: group every appearance by origin
+  const byOrigin=new Map();
+  for(const s of dates){
+    for(const t of tasksOf(s)){
+      const oid=t.origin_id||t.id;
+      const g=byOrigin.get(oid)||{text:t.text,appear:0,maxDrag:0,doneEver:false,last:s};
+      g.text=t.text;g.appear++;g.last=s;
+      if(t.origin_date)g.maxDrag=Math.max(g.maxDrag,diffDays(t.origin_date,s));
+      if(t.done)g.doneEver=true;
+      byOrigin.set(oid,g);
+    }
+  }
+  const carried=[...byOrigin.values()].filter(g=>g.maxDrag>0)
+    .sort((a,b)=>b.maxDrag-a.maxDrag||b.appear-a.appear).slice(0,5)
+    .map(g=>({label:g.text,value:g.maxDrag,
+      num:"拖了 "+g.maxDrag+" 天 · 出现 "+g.appear+" 次"+(g.doneEver?" · 已完成":" · 还没完成")}));
+  el.innerHTML=`
+  <div class="st-toggle">
+    <button class="st-chip ${statsRange==="30"?"on":""}" onclick="setStatsRange('30')">近30天</button>
+    <button class="st-chip ${statsRange==="all"?"on":""}" onclick="setStatsRange('all')">全部</button>
+  </div>
+  <div class="st-grid">
+    <div class="st-box"><div class="st-v">${rate(7)}</div><div class="st-k">近 7 天完成率</div></div>
+    <div class="st-box"><div class="st-v">${rate(30)}</div><div class="st-k">近 30 天完成率</div></div>
+    <div class="st-box"><div class="st-v">${allRate}</div><div class="st-k">全部完成率</div>
+      <div class="st-sub">完成 ${allD} / 规划 ${allP}</div></div>
+    <div class="st-box"><div class="st-v">${streakDone} 天</div><div class="st-k">连续有完成</div>
+      <div class="st-sub">今天还没完成也不算断</div></div>
+    <div class="st-box"><div class="st-v">${totalFull5} 天</div><div class="st-k">满五全完成</div>
+      <div class="st-sub">当前连续 ${streakFull5} 天 · 规划全清 ${allDoneDays} 天</div></div>
+    <div class="st-box"><div class="st-v">${avgP} 件</div><div class="st-k">日均规划</div>
+      <div class="st-sub">日均完成 ${avgD} 件 · 有记录 ${dates.length} 天</div></div>
+  </div>
+  <div class="st-h">${chartTitle}</div>
+  ${stCols(buckets)}
+  <div class="st-h">星期几最容易完成（${statsRange==="30"?"近 30 天":"全部"}）</div>
+  ${stBars(wdRows)}
+  <div class="st-h">拖得最久的事</div>
+  ${carried.length?stBars(carried):'<div class="st-note">还没有被带到下一天的事，很好。</div>'}
+  <div class="st-note">口径：记录自 ${dates[0]} 起共 ${calDays} 天（其中 ${dates.length} 天有规划），未来日期的规划不计入；完成率含今天，今天还没结束。日均按有记录的天算。「满五全完成」指规划满 5 件且全做完。</div>`;
 }
 
 /* ---------- actions ---------- */
