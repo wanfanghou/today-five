@@ -316,7 +316,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 }
 @media (min-width:760px){body{padding-top:48px}h1{font-size:31px}.card{padding:26px}}
 
-/* layout: inbox left rail (desktop) / sticky collapsible (mobile) */
+/* layout: 等宽双栏各自滚动 (desktop) / 上下 sticky 可折叠 (mobile) */
 #setup{max-width:620px;margin-left:auto;margin-right:auto}
 #app:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
 .maincol{min-width:0}
@@ -327,28 +327,40 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 .inboxhead h2{margin-bottom:10px}
 #inboxToggle{flex:none;padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.06em}
 #inboxToggle:hover{background:var(--accent);color:#fdf3e7}
-.inbox-resize{display:none}
 body.inbox-collapsed #inboxCard .inboxhint,
 body.inbox-collapsed #inboxList,
 body.inbox-collapsed #inboxCard .row{display:none}
 body.inbox-collapsed #inboxCard{max-height:none}
 body.inbox-collapsed .inboxhead h2{margin-bottom:0}
 @media (min-width:1024px){
-  .wrap{max-width:1180px}
-  #app:not(.hidden){grid-template-columns:var(--inbox-w,340px) minmax(0,1fr);gap:18px;transition:grid-template-columns .3s ease}
+  /* 等宽 50/50、等高、各自内部滚动 */
+  .wrap{max-width:1320px}
+  #app:not(.hidden){
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch;
+    height:max(500px,min(880px,calc(100dvh - 232px)));
+    transition:grid-template-columns .3s ease;
+  }
   body.inbox-collapsed #app:not(.hidden){grid-template-columns:64px minmax(0,1fr)}
-  .inboxcol{top:24px}
-  #inboxCard{max-height:calc(100dvh - 48px);margin-bottom:0}
-  .inbox-resize{display:block;position:absolute;right:-13px;top:8px;bottom:8px;width:16px;cursor:col-resize;touch-action:none;z-index:5;border-radius:8px}
-  .inbox-resize::after{content:"";position:absolute;left:7px;top:50%;transform:translateY(-50%);width:3px;height:52px;border-radius:999px;background:var(--line);transition:background .15s}
-  .inbox-resize:hover::after,.inbox-resize.active::after{background:var(--accent)}
-  body.inbox-collapsed .inbox-resize{display:none}
+  .inboxcol{position:relative;top:auto;min-height:0;height:100%;padding:2px 0 2px 2px}
+  #inboxCard{height:100%;max-height:none;margin-bottom:0}
+  #inboxList{flex:1;min-height:0}
+  /* 负右边距补偿滚动条+内边距占宽，使右卡外宽与左卡相等 */
+  .maincol{min-height:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 6px 2px 2px;margin-right:-14px}
+  .maincol>.card:last-child{margin-bottom:2px}
+  /* 两栏滚动条一致、克制 */
+  #inboxList,.maincol{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  #inboxList::-webkit-scrollbar,.maincol::-webkit-scrollbar{width:8px}
+  #inboxList::-webkit-scrollbar-thumb,.maincol::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+  #inboxList::-webkit-scrollbar-thumb:hover,.maincol::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:padding-box}
+  #inboxList::-webkit-scrollbar-track,.maincol::-webkit-scrollbar-track{background:transparent}
+  /* 标题层级对齐：收集箱标题与日期同级视觉重量 */
+  .inboxhead{min-height:42px;align-items:flex-start}
+  .inboxhead h2{font-size:20px;letter-spacing:.1em;margin-bottom:8px;padding-top:5px}
+  .inboxhint{margin-bottom:10px}
   body.inbox-collapsed #inboxCard{padding:16px 8px;align-items:center}
-  body.inbox-collapsed .inboxhead{flex-direction:column;gap:14px}
-  body.inbox-collapsed .inboxhead h2{writing-mode:vertical-rl;letter-spacing:.3em;font-size:16px}
+  body.inbox-collapsed .inboxhead{flex-direction:column;gap:14px;min-height:0}
+  body.inbox-collapsed .inboxhead h2{writing-mode:vertical-rl;letter-spacing:.3em;font-size:16px;padding-top:0}
   body.inbox-collapsed #inboxToggle{writing-mode:vertical-rl;padding:12px 7px}
-  body.resizing-inbox{cursor:col-resize;user-select:none;-webkit-user-select:none}
-  body.resizing-inbox #app{transition:none}
 }
 @media (prefers-reduced-motion:reduce){#app{transition:none!important}}
 </style>
@@ -397,7 +409,6 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
       <button class="btn-primary" id="inboxAddBtn">收下</button>
     </div>
   </div>
-  <div class="inbox-resize" id="inboxResize" title="拖动调整收集箱宽度" aria-hidden="true"></div>
  </aside>
  <main class="maincol" id="mainCol">
   <div class="card hidden" id="carryCard">
@@ -467,7 +478,7 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261216.1420";
+const BUILD_VERSION="20261216.1425";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -1112,7 +1123,7 @@ async function mutate(msg,fn,okMsg){
   catch(e){setStatus(e.message,true);render();}
   busy=false;
 }
-window.gotoDate=s=>{viewDate=s;calMonth=s.slice(0,7);setStatus("");render();window.scrollTo({top:0,behavior:"smooth"});};
+window.gotoDate=s=>{viewDate=s;calMonth=s.slice(0,7);setStatus("");render();const mc=$("mainCol");if(mc)mc.scrollTo({top:0,behavior:"smooth"});window.scrollTo({top:0,behavior:"smooth"});};
 $("prevDay").onclick=()=>gotoDate(addDays(viewDate,-1));
 $("nextDay").onclick=()=>gotoDate(addDays(viewDate,1));
 $("todayBtn").onclick=()=>gotoDate(todayStr());
@@ -1346,10 +1357,10 @@ window.moveTask=(id,dir)=>{
   });
 };
 
-/* ---------- inbox layout: collapse + desktop resize ---------- */
+/* ---------- inbox layout: collapse (desktop 等宽双栏 / mobile 上下) ---------- */
 (function(){
   const mq=window.matchMedia("(min-width:1024px)");
-  const app=$("app"),toggle=$("inboxToggle"),handle=$("inboxResize");
+  const toggle=$("inboxToggle");
   function modeKey(){return mq.matches?"todayFiveInboxCollapsedDesktop":"todayFiveInboxCollapsedMobile";}
   function applyCollapsed(c){
     document.body.classList.toggle("inbox-collapsed",!!c);
@@ -1357,10 +1368,6 @@ window.moveTask=(id,dir)=>{
     toggle.setAttribute("aria-expanded",String(!c));
   }
   function storedCollapsed(){try{return localStorage.getItem(modeKey())==="1";}catch(_){return false;}}
-  try{
-    const w=parseInt(localStorage.getItem("todayFiveInboxWidth")||"",10);
-    if(w>=260&&w<=480)app.style.setProperty("--inbox-w",w+"px");
-  }catch(_){}
   applyCollapsed(storedCollapsed());
   toggle.onclick=()=>{
     const c=!document.body.classList.contains("inbox-collapsed");
@@ -1369,28 +1376,6 @@ window.moveTask=(id,dir)=>{
   };
   const onMq=()=>applyCollapsed(storedCollapsed());
   if(mq.addEventListener)mq.addEventListener("change",onMq);else if(mq.addListener)mq.addListener(onMq);
-  let resizing=null;
-  handle.addEventListener("pointerdown",e=>{
-    if(!mq.matches)return;
-    e.preventDefault();
-    const cur=parseInt(getComputedStyle(app).getPropertyValue("--inbox-w"),10)||340;
-    resizing={pointerId:e.pointerId,startX:e.clientX,startW:cur};
-    handle.classList.add("active");document.body.classList.add("resizing-inbox");
-    try{handle.setPointerCapture(e.pointerId);}catch(_){}
-  });
-  handle.addEventListener("pointermove",e=>{
-    if(!resizing||e.pointerId!==resizing.pointerId)return;
-    const w=Math.max(260,Math.min(480,resizing.startW+(e.clientX-resizing.startX)));
-    app.style.setProperty("--inbox-w",w+"px");
-  });
-  const endResize=e=>{
-    if(!resizing||(e&&e.pointerId!==resizing.pointerId))return;
-    resizing=null;handle.classList.remove("active");document.body.classList.remove("resizing-inbox");
-    const w=parseInt(getComputedStyle(app).getPropertyValue("--inbox-w"),10);
-    if(w)try{localStorage.setItem("todayFiveInboxWidth",String(w));}catch(_){}
-  };
-  handle.addEventListener("pointerup",endResize);
-  handle.addEventListener("pointercancel",endResize);
 })();
 /* ---------- drag: reorder + 跨容器拖放（某天 ↔ 收集箱 / 日历某天，touch + mouse） ---------- */
 let dragState=null;
@@ -1409,15 +1394,17 @@ document.addEventListener("pointerdown",e=>{
   e.preventDefault();
   const rects=list.map(x=>{const r=x.getBoundingClientRect();return{top:r.top+window.scrollY,height:r.height};});
   const task=source==="day"?findTask(data,viewDate,el.dataset.id):inboxOf().find(x=>x.id===el.dataset.id);
+  const scrollEl=source==="inbox"?$("inboxList"):$("mainCol");
   dragState={pointerId:e.pointerId,handle,el,list,rects,source,id:el.dataset.id,
     from:list.indexOf(el),target:list.indexOf(el),date:viewDate,
-    startX:e.clientX,startY:e.clientY,startScrollY:window.scrollY,lastY:e.clientY,active:false,drop:null,ghost:null,scrollTimer:null};
+    startX:e.clientX,startY:e.clientY,startScrollY:window.scrollY,lastX:e.clientX,lastY:e.clientY,
+    scrollEl,startElScroll:scrollEl?scrollEl.scrollTop:0,active:false,drop:null,ghost:null,scrollTimer:null};
   try{handle.setPointerCapture(e.pointerId);}catch(_){}
 });
 document.addEventListener("pointermove",e=>{
   const d=dragState;
   if(!d||e.pointerId!==d.pointerId)return;
-  d.lastY=e.clientY;
+  d.lastX=e.clientX;d.lastY=e.clientY;
   if(!d.active){
     if(Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<6)return;
     d.active=true;
@@ -1432,9 +1419,23 @@ document.addEventListener("pointermove",e=>{
     hint.classList.add("show");
     d.scrollTimer=setInterval(()=>{
       if(!dragState||!dragState.active)return;
-      const y=dragState.lastY,h=window.innerHeight;
-      if(y<72)window.scrollBy(0,-14);
-      else if(y>h-72)window.scrollBy(0,14);
+      const x=dragState.lastX,y=dragState.lastY,h=window.innerHeight;
+      // 桌面双栏各自内部滚动：指针靠近所在栏上下边缘时滚那一栏（拖向日历/收集箱深处）
+      let scrolled=false;
+      if(window.matchMedia("(min-width:1024px)").matches){
+        for(const col of [$("inboxList"),$("mainCol")]){
+          if(!col)continue;
+          const r=col.getBoundingClientRect();
+          if(x<r.left||x>r.right||y<r.top-8||y>r.bottom+8)continue;
+          if(y<r.top+64&&col.scrollTop>0){col.scrollTop-=14;scrolled=true;}
+          else if(y>r.bottom-64&&col.scrollTop<col.scrollHeight-col.clientHeight){col.scrollTop+=14;scrolled=true;}
+          break;
+        }
+      }
+      if(!scrolled){
+        if(y<72)window.scrollBy(0,-14);
+        else if(y>h-72)window.scrollBy(0,14);
+      }
     },16);
   }
   e.preventDefault();
@@ -1467,7 +1468,8 @@ document.addEventListener("pointermove",e=>{
     (d.source==="day"&&drop&&drop.kind==="day"&&drop.date===d.date);
   if(sameContainer&&d.list.length>1){
     const h=d.rects[d.from].height;
-    const centerY=d.rects[d.from].top+h/2+(e.clientY-d.startY)+(window.scrollY-d.startScrollY);
+    const elScrollDelta=d.scrollEl?d.scrollEl.scrollTop-d.startElScroll:0;
+    const centerY=d.rects[d.from].top+h/2+(e.clientY-d.startY)+(window.scrollY-d.startScrollY)+elScrollDelta;
     let target=0;
     d.rects.forEach((r,i)=>{if(i!==d.from&&r.top+r.height/2<centerY)target++;});
     d.target=target;
