@@ -452,7 +452,6 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
   <div class="seal">五</div>
   <div>
     <h1>每日五件事</h1>
-    <div class="sub">一天最多五件 · 数据存在你的私有仓库 today-data 里</div>
     <div class="tzline"><span id="tzInfo"></span>
       <label>时区 <select id="tzSelect" aria-label="选择时区">
         <option value="auto">自动（跟随设备）</option>
@@ -489,10 +488,9 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
   <button id="inboxFab" type="button" aria-expanded="false" title="打开待分类收集箱">收集箱 <span class="countbadge zero" id="fabCount">0</span></button>
   <div class="card dropzone" id="inboxCard">
     <div class="inboxhead"><h2>待分类收集箱 <span class="inboxcount" id="inboxCount"></span></h2><button id="inboxToggle" type="button" aria-expanded="true" title="收起收集箱">收起 ‹</button></div>
-    <p class="inboxhint">想做、但还没想好哪天做的，先丢这里。按住 ⠿ 拖到右边某一天（日/周/月视角都可以）（每天最多五件，满了会提示）；也可以点「排到…」选日子。某天的事也能拖回来，或在详情里点「移回收集箱」。</p>
     <div id="inboxList"></div>
     <div class="row">
-      <input type="text" id="inboxInput" placeholder="先记下来，以后再排日子" enterkeyhint="done" autocomplete="off">
+      <input type="text" id="inboxInput" placeholder="加一件事" enterkeyhint="done" autocomplete="off">
       <button class="btn-primary" id="inboxAddBtn">收下</button>
     </div>
   </div>
@@ -504,7 +502,7 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
     <div id="carryList"></div>
     <div class="row">
       <button class="btn-primary" id="carryBtn">带到今天</button>
-      <button class="btn-ghost" id="carryDismissBtn">不用了，放下</button>
+      <button class="btn-ghost" id="carryDismissBtn">放下</button>
     </div>
   </div>
 
@@ -529,10 +527,10 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
     </div>
     <div id="slots" class="dropzone"></div>
     <div class="row" id="addRow">
-      <input type="text" id="addInput" placeholder="加一件事，回车确认" enterkeyhint="done" autocomplete="off">
+      <input type="text" id="addInput" placeholder="加一件事" enterkeyhint="done" autocomplete="off">
       <button class="btn-primary" id="addBtn">加上</button>
     </div>
-    <div class="fullmsg hidden" id="fullMsg">这一天已经满五件了。想加新的，先删掉或放下一件——五件是上限，不是目标。</div>
+    <div class="fullmsg hidden" id="fullMsg">满五件了</div>
     <div id="status"></div>
   </div>
 
@@ -541,7 +539,6 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
       <button class="arrow" id="prevWeek" title="上一周">‹</button>
       <div class="datecenter">
         <div class="dateline" id="weekTitle"></div>
-        <div class="weekline">点某天进日视角 · 把收集箱的事拖进任意一天</div>
       </div>
       <div class="viewbtns" role="tablist" aria-label="日周月视角切换">
         <button type="button" data-view="day" onclick="setViewMode('day')" title="日视角">日</button>
@@ -559,7 +556,6 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
       <button class="arrow" id="prevMonthBig" title="上个月">‹</button>
       <div class="datecenter">
         <div class="dateline" id="monthTitle"></div>
-        <div class="weekline">点某天进日视角 · 把收集箱的事拖到日期格</div>
       </div>
       <div class="viewbtns" role="tablist" aria-label="日周月视角切换">
         <button type="button" data-view="day" onclick="setViewMode('day')" title="日视角">日</button>
@@ -582,7 +578,7 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
     <div class="stats" id="stats"></div>
     <div class="row">
       <button class="btn-ghost" id="exportBtn">导出 Markdown</button>
-      <button class="btn-plain" id="disconnectBtn">断开连接（清除本机令牌）</button>
+      <button class="btn-plain" id="disconnectBtn">断开连接</button>
     </div>
   </div>
 
@@ -592,7 +588,6 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
   </div>
  </main>
 </div>
-<footer>少 即 是 多</footer>
 </div>
 <div id="sheetOverlay" onclick="closeSheet()"></div>
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="任务详情">
@@ -606,7 +601,7 @@ body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261216.1510";
+const BUILD_VERSION="20261216.1515";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -770,7 +765,7 @@ function render(){
     `<div class="dot ${i<done?"done":i<tasks.length?"planned":""}"></div>`).join("");
   $("progressText").textContent=tasks.length
     ?`规划 ${tasks.length} 件 · 完成 ${done} 件${done===tasks.length?"，全做完了 🎉":""}`
-    :(viewDate<todayStr()?"这一天没有规划":viewDate===todayStr()?"今天想做哪几件？最多五件":"提前规划，最多五件");
+    :"0 件";
   let html="";
   tasks.forEach((t,i)=>{
     const carried=t.origin_date&&t.origin_date<viewDate;
@@ -791,7 +786,7 @@ function render(){
     </div>`;
   });
   for(let i=tasks.length;i<MAX;i++){
-    html+=`<div class="slot empty"><div class="slotnum">${NUMS[i]}</div><div class="emptytext">${i===tasks.length?"空着也是一种规划":""}</div></div>`;
+    html+=`<div class="slot empty"><div class="slotnum">${NUMS[i]}</div><div class="emptytext"></div></div>`;
   }
   $("slots").innerHTML=html;
   $("slots").dataset.date=viewDate;
@@ -871,9 +866,9 @@ function renderSheet(first){
         oninput="titleInput(this)" onblur="titleBlur(this)"
         onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${esc(t.text)}</textarea>
     </div>
-    <div class="sheet-meta">${sheet.date==="inbox"?"待分类收集箱 · 还没排日期":sheet.date+(carried?` · 已拖 ${diffDays(t.origin_date,sheet.date)} 天`:"")}${t.done?" · 已完成":""}</div>
+    <div class="sheet-meta">${sheet.date==="inbox"?"待分类收集箱":sheet.date+(carried?` · 已拖 ${diffDays(t.origin_date,sheet.date)} 天`:"")}${t.done?" · 已完成":""}</div>
     <label>备注</label>
-    <textarea class="note" id="sheet-note" placeholder="写点详情、链接、想法…（自动保存）"
+    <textarea class="note" id="sheet-note" placeholder="备注"
       oninput="noteInput('${t.id}',this)" onblur="noteBlur('${t.id}',this)">${esc(t.note||"")}</textarea>
     <div class="savestate" id="savestate-${t.id}"></div>
     <div class="subhead"><label>子任务</label>${subs.length?`<span class="subprog">${subsDone}/${subs.length} 已完成</span>`:""}</div>
@@ -888,14 +883,14 @@ function renderSheet(first){
     </div>`).join("")}
     </div>
     <div class="subadd">
-      <input type="text" id="sheet-subadd" placeholder="拆一个子任务，回车连续添加" enterkeyhint="done" autocomplete="off"
+      <input type="text" id="sheet-subadd" placeholder="子任务" enterkeyhint="done" autocomplete="off"
         onkeydown="if(event.key==='Enter')addSub('${t.id}')">
       <button class="btn-ghost" onclick="addSub('${t.id}')">添加</button>
     </div>
     ${sheet.date==="inbox"
       ?`<button class="sheet-move" onclick="openMoveMenu('${t.id}')">排到某一天…</button>`
       :`<button class="sheet-move" onclick="moveDayToInbox('${t.id}','${sheet.date}')">移回待分类收集箱</button>`}
-    <button class="sheet-del" onclick="delTask('${t.id}')">删除这件事</button>`;
+    <button class="sheet-del" onclick="delTask('${t.id}')">删除</button>`;
   autosizeTitle();
   if(sheetFocusAdd){
     sheetFocusAdd=false;
@@ -952,7 +947,7 @@ function renderCarry(){
   if(!items.length){card.classList.add("hidden");return;}
   const room=MAX-tasksOf(todayStr()).length;
   card.classList.remove("hidden");
-  $("carryText").textContent=`${relLabel(from)}（${from}）还有 ${items.length} 件没做完。带到今天会占今天的名额${room<items.length?`，今天只剩 ${room} 个位置`:""}；放下也没关系，它会留在那一天的记录里。`;
+  $("carryText").textContent=`${items.length} 件`;
   $("carryList").innerHTML=items.map((t,i)=>`
     <label class="carryitem">
       <input type="checkbox" class="carryCheck" value="${t.origin_id||t.id}" ${i<room?"checked":""}>
@@ -978,7 +973,7 @@ function renderWeek(){
         <span class="wcnt${full?" full":""}">${full?"满五件":tasks.length+" / "+MAX}${tasks.length?" · 完成 "+done:""}</span>
       </button>
       <div class="daylist" data-date="${s}">`;
-    if(!tasks.length)html+=`<div class="weekempty">空着 · 可把收集箱的事拖进来</div>`;
+    if(!tasks.length)html+=`<div class="weekempty">空</div>`;
     tasks.forEach((t,j)=>{
       const subs=Array.isArray(t.subtasks)?t.subtasks:[];
       html+=`<div class="slot ${t.done?"done":""}" data-id="${t.id}">
@@ -1073,7 +1068,7 @@ function renderStatsDetail(){
   const today=todayStr();
   const dates=Object.keys(data.days).filter(s=>s<=today&&tasksOf(s).length).sort();
   if(!dates.length){
-    el.innerHTML='<div class="st-note">还没有记录。规划第一天之后，这里会出现完成率、连续天数和拖延排行。</div>';
+    el.innerHTML='<div class="st-note">无记录</div>';
     return;
   }
   const doneOf=s=>tasksOf(s).filter(t=>t.done).length;
@@ -1156,21 +1151,21 @@ function renderStatsDetail(){
     <div class="st-box"><div class="st-v">${allRate}</div><div class="st-k">全部完成率</div>
       <div class="st-sub">完成 ${allD} / 规划 ${allP}</div></div>
     <div class="st-box"><div class="st-v">${streakDone} 天</div><div class="st-k">连续有完成</div>
-      <div class="st-sub">今天还没完成也不算断</div></div>
+      </div>
     <div class="st-box"><div class="st-v">${totalFull5} 天</div><div class="st-k">满五全完成</div>
       <div class="st-sub">当前连续 ${streakFull5} 天 · 规划全清 ${allDoneDays} 天</div></div>
     <div class="st-box"><div class="st-v">${avgP} 件</div><div class="st-k">日均规划</div>
       <div class="st-sub">日均完成 ${avgD} 件 · 有记录 ${dates.length} 天</div></div>
     <div class="st-box"><div class="st-v">${inboxOf().length} 件</div><div class="st-k">待分类收集箱</div>
-      <div class="st-sub">还没排日期，不计入完成率</div></div>
+      </div>
   </div>
   <div class="st-h">${chartTitle}</div>
   ${stCols(buckets)}
   <div class="st-h">星期几最容易完成（${statsRange==="30"?"近 30 天":"全部"}）</div>
   ${stBars(wdRows)}
   <div class="st-h">拖得最久的事</div>
-  ${carried.length?stBars(carried):'<div class="st-note">还没有被带到下一天的事，很好。</div>'}
-  <div class="st-note">口径：记录自 ${dates[0]} 起共 ${calDays} 天（其中 ${dates.length} 天有规划），未来日期的规划不计入；完成率含今天，今天还没结束。日均按有记录的天算。「满五全完成」指规划满 5 件且全做完。</div>`;
+  ${carried.length?stBars(carried):'<div class="st-note">无</div>'}
+  `;
 }
 
 
@@ -1183,7 +1178,7 @@ function renderInbox(){
     el.textContent=items.length;el.classList.toggle("zero",!items.length);
   }
   if(!items.length){
-    $("inboxList").innerHTML='<div class="inboxempty">空着。想到要做、又没想好哪天做的，先收进来，排日子时再拖出去。</div>';
+    $("inboxList").innerHTML='<div class="inboxempty">空</div>';
     return;
   }
   $("inboxList").innerHTML=items.map(t=>{
@@ -1289,13 +1284,13 @@ window.openMoveMenu=id=>{
   }).join("");
   $("moveMenu").innerHTML=`
     <h3>排到哪一天？</h3>
-    <div class="msub">${esc(t.text)}<br>每天最多五件，满了的那天不能再排。</div>
+    <div class="msub">${esc(t.text)}</div>
     ${optHtml}
     <div class="movedate">
       <input type="date" id="moveDateInput" value="${today}" min="${today}" aria-label="选择日期">
       <button class="btn-primary" onclick="moveToPickedDate()">排到这天</button>
     </div>
-    <button class="sheet-del" onclick="closeMoveMenu()">先不排，留在收集箱</button>`;
+    <button class="sheet-del" onclick="closeMoveMenu()">取消</button>`;
   $("moveMenu").classList.add("open");
   $("moveOverlay").classList.add("open");
 };
