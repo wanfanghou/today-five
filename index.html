@@ -385,7 +385,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 .inboxhead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;align-items:flex-start}
 .inboxhead h2{font-size:20px;letter-spacing:.1em;margin-bottom:8px;padding-top:5px}
 .inboxhint{margin-bottom:10px}
-#inboxToggle{flex:none;padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.06em}
+#inboxToggle{position:relative;z-index:3;flex:none;padding:10px 18px;min-height:40px;cursor:pointer;pointer-events:auto;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.06em}
 #inboxToggle:hover{background:var(--accent);color:#fdf3e7}
 /* 窄竖栏（桌面） */
 #inboxRail{display:none}
@@ -403,7 +403,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 #inboxFab .countbadge.zero{background:rgba(253,243,231,.35);color:#fdf3e7}
 #inboxRail.drop-ok,#inboxFab.drop-ok{outline:2px dashed var(--accent);outline-offset:3px}
 /* 抽屉：默认收起，左侧滑出覆盖 */
-#inboxCard{box-shadow:var(--shadow-hero);display:flex;flex-direction:column;margin-bottom:0;
+#inboxCard{animation:none;box-shadow:var(--shadow-hero);display:flex;flex-direction:column;margin-bottom:0;
   position:fixed;left:0;top:0;bottom:0;z-index:65;width:min(86vw,400px);
   border-radius:0 20px 20px 0;padding:max(20px,env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));
   transform:translateX(-108%);opacity:0;pointer-events:none;
@@ -417,7 +417,7 @@ body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54p
     grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:stretch;
     height:max(500px,min(880px,calc(100dvh - 232px)));
   }
-  .inboxcol{position:relative;min-height:0;height:100%;padding:2px 0 2px 2px}
+  .inboxcol{position:relative;z-index:60;min-height:0;height:100%;padding:2px 0 2px 2px}
   #inboxRail{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;height:100%;
     padding:20px 6px;border-radius:18px;background:linear-gradient(180deg,var(--card),var(--card2));
     border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink);cursor:pointer;
@@ -425,9 +425,9 @@ body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54p
   #inboxRail:hover{border-color:var(--accent);background:var(--accent-soft)}
   #inboxFab{display:none}
   /* 抽屉覆盖在主区左侧，与主区等高 */
-  #inboxCard{position:absolute;left:2px;top:2px;bottom:2px;width:min(430px,44vw);z-index:45;
+  #inboxCard{position:absolute;left:2px;top:2px;bottom:2px;width:min(430px,44vw);z-index:65;
     border-radius:18px;padding:26px}
-  .maincol{min-height:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  .maincol{position:relative;z-index:0;min-height:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     padding:2px 6px 2px 2px;margin-right:-14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
   .maincol>.card:last-child{margin-bottom:2px}
   .maincol::-webkit-scrollbar{width:8px}
@@ -598,7 +598,7 @@ body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54p
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261216.1440";
+const BUILD_VERSION="20261216.1455";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -1576,6 +1576,12 @@ window.moveTask=(id,dir)=>{
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&document.body.classList.contains("inbox-open")&&!dragState)setOpen(false);
   });
+  document.addEventListener("pointerdown",e=>{
+    if(!document.body.classList.contains("inbox-open")||dragState)return;
+    const t=e.target;
+    if(t.closest&&t.closest("#inboxCard,#inboxRail,#inboxFab,.draghandle,#sheet,#sheetOverlay,#moveMenu,#moveOverlay"))return;
+    setOpen(false);
+  },true);
 })();
 /* ---------- drag: reorder + 跨容器拖放（某天 ↔ 收集箱 / 日历某天，touch + mouse） ---------- */
 let dragState=null;
