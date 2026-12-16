@@ -215,6 +215,52 @@ body.sheet-open{overflow:hidden}
 .carryitem:last-of-type{border-bottom:none}
 .carryitem input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .carryitem .t{flex:1;font-family:var(--serif);font-size:16px;word-break:break-word}
+/* inbox (待分类收集箱) */
+.inboxhint{font-size:13px;line-height:1.7;color:var(--ink2);margin:-4px 0 6px}
+.inboxcount{color:var(--accent);font-family:var(--serif)}
+.inboxitem{display:flex;gap:10px;align-items:flex-start;padding:13px 2px;border-bottom:1px dashed var(--line);transition:transform .18s ease}
+.inboxitem:last-of-type{border-bottom:none}
+.inboxitem.dragging{transition:none;position:relative;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-hero);opacity:.98}
+.inboxempty{color:var(--muted);font-family:var(--serif);font-size:15px;letter-spacing:.05em;padding:10px 2px 4px;line-height:1.8}
+.movebtn{flex:none;padding:8px 13px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13.5px;font-weight:600;letter-spacing:.04em;margin-top:1px}
+.movebtn:hover{background:var(--accent);color:#fdf3e7}
+.dropzone{outline:2px dashed transparent;outline-offset:-6px;transition:outline-color .15s,background .15s}
+.dropzone.drop-ok{outline-color:var(--accent);background:var(--accent-soft)}
+.dropzone.drop-full{outline-color:#c97b3f;background:rgba(201,123,63,.12)}
+.calday.drop-ok{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.calday.drop-full{outline:2px dashed #c97b3f;outline-offset:-2px;background:rgba(201,123,63,.16)}
+.dragghost{position:fixed;z-index:95;pointer-events:none;background:var(--card);border:1px solid var(--accent);
+  border-radius:14px;box-shadow:var(--shadow-hero);padding:11px 15px;font-family:var(--serif);font-size:16px;
+  max-width:min(78vw,420px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.96}
+.dragsrc{opacity:.35}
+#dragHint{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(22px + env(safe-area-inset-bottom));
+  z-index:94;background:color-mix(in srgb,var(--ink) 88%,transparent);color:var(--paper);border-radius:999px;
+  padding:10px 18px;font-size:13.5px;letter-spacing:.03em;white-space:nowrap;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;box-shadow:0 14px 36px -12px rgba(0,0,0,.5)}
+#dragHint.show{opacity:1;transform:translate(-50%,0)}
+#moveOverlay{position:fixed;inset:0;z-index:80;background:rgba(30,22,14,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+#moveOverlay.open{opacity:1;pointer-events:auto}
+#moveMenu{position:fixed;left:50%;bottom:0;z-index:81;width:min(560px,100vw);max-height:86dvh;overflow-y:auto;
+  background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
+  border:1px solid var(--line);border-bottom:none;border-radius:26px 26px 0 0;box-shadow:0 -18px 60px -18px rgba(60,40,20,.45);
+  transform:translate(-50%,105%);transition:transform .42s cubic-bezier(.32,.72,.24,1);
+  padding:20px 22px calc(22px + env(safe-area-inset-bottom))}
+#moveMenu.open{transform:translate(-50%,0)}
+#moveMenu h3{font-family:var(--serif);font-size:18px;letter-spacing:.08em;margin-bottom:4px;word-break:break-word}
+#moveMenu .msub{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.7}
+.moveopt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
+  padding:14px 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);margin-bottom:9px;font-size:15.5px}
+.moveopt:hover{border-color:var(--accent)}
+.moveopt:disabled{opacity:.45}
+.moveopt .cnt{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.moveopt .cnt.full{color:var(--accent);font-weight:700}
+.movedate{display:flex;gap:9px;margin-top:4px}
+.movedate input[type=date]{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  font-size:16px;font-family:inherit;color:var(--ink);background:transparent;outline:none}
+.movedate input[type=date]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.sheet-move{margin-top:26px;width:100%;padding:14px;border-radius:14px;background:transparent;border:1.5px dashed var(--accent);
+  color:var(--accent);font-weight:600;letter-spacing:.1em;font-size:15px}
+.sheet-del{margin-top:12px!important}
 /* calendar */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .calhead .m{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.1em}
@@ -329,13 +375,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
       <div class="dots" id="dots"></div>
       <div class="progress-text" id="progressText"></div>
     </div>
-    <div id="slots"></div>
+    <div id="slots" class="dropzone"></div>
     <div class="row" id="addRow">
       <input type="text" id="addInput" placeholder="加一件事，回车确认" enterkeyhint="done" autocomplete="off">
       <button class="btn-primary" id="addBtn">加上</button>
     </div>
     <div class="fullmsg hidden" id="fullMsg">这一天已经满五件了。想加新的，先删掉或放下一件——五件是上限，不是目标。</div>
     <div id="status"></div>
+  </div>
+
+  <div class="card dropzone" id="inboxCard">
+    <h2>待分类收集箱 <span class="inboxcount" id="inboxCount"></span></h2>
+    <p class="inboxhint">想做、但还没想好哪天做的，先丢这里。按住 ⠿ 拖进上面某一天或下面日历的任意一天（每天最多五件，满了会提示）；也可以点「排到…」选日子。某天的事也能拖回来，或在详情里点「移回收集箱」。</p>
+    <div id="inboxList"></div>
+    <div class="row">
+      <input type="text" id="inboxInput" placeholder="先记下来，以后再排日子" enterkeyhint="done" autocomplete="off">
+      <button class="btn-primary" id="inboxAddBtn">收下</button>
+    </div>
   </div>
 
   <div class="card">
@@ -364,11 +420,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
   <div class="sheet-grab" id="sheetGrab"><i></i></div>
   <div class="sheet-scroll" id="sheetBody"></div>
 </div>
+<div id="moveOverlay" onclick="closeMoveMenu()"></div>
+<div id="moveMenu" role="dialog" aria-modal="true" aria-label="排到哪一天"></div>
+<div id="dragHint"></div>
 <div id="toast" role="status"></div>
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261215.0310";
+const BUILD_VERSION="20261216.1408";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -390,7 +449,7 @@ window.addEventListener("pageshow",checkForUpdate);
 
 const OWNER="wanfanghou",REPO="today-data",PATH="data.json",MAX=5;
 let token=localStorage.getItem("today_token")||"";
-let data={version:1,days:{},dismissed:{}};
+let data={version:1,days:{},dismissed:{},inbox:[]};
 let viewDate=todayStr(),calMonth=viewDate.slice(0,7);
 let sheet=null; // {date,id} 当前打开的详情弹层
 const $=id=>document.getElementById(id);
@@ -447,6 +506,7 @@ function normalize(d){
   if(!d||typeof d!=="object")d={};
   if(!d.days||typeof d.days!=="object")d.days={};
   if(!d.dismissed||typeof d.dismissed!=="object")d.dismissed={};
+  if(!Array.isArray(d.inbox))d.inbox=[];
   d.version=1;
   return d;
 }
@@ -461,7 +521,7 @@ async function load(){
   }catch(e){
     if(e.status!==404)throw e;
     // data.json 还不存在：尝试创建种子（仓库在令牌范围内时可成功）
-    const seed={version:1,days:{},dismissed:{}};
+    const seed={version:1,days:{},dismissed:{},inbox:[]};
     await api("PUT",{message:"init today-data",content:b64encode(JSON.stringify(seed,null,2))});
     data=seed;
   }
@@ -496,6 +556,7 @@ async function writeWithRetry(msg,mutator){
 
 /* ---------- model helpers ---------- */
 function tasksOf(date){const d=data.days[date];return d&&Array.isArray(d.tasks)?d.tasks:[];}
+function inboxOf(obj){const o=obj||data;if(!Array.isArray(o.inbox))o.inbox=[];return o.inbox;}
 function ensureDay(obj,date){
   if(!obj.days[date])obj.days[date]={tasks:[]};
   if(!Array.isArray(obj.days[date].tasks))obj.days[date].tasks=[];
@@ -557,6 +618,7 @@ function render(){
   $("addRow").classList.toggle("hidden",full);
   $("fullMsg").classList.toggle("hidden",!full);
   renderCarry();
+  renderInbox();
   renderCalendar();
   renderStats();
   syncSheet();
@@ -568,8 +630,8 @@ function showToast(msg){
   const el=$("toast");el.textContent=msg;el.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);
 }
-window.openSheet=id=>{
-  sheet={date:viewDate,id};
+window.openSheet=(id,where)=>{
+  sheet={date:where==="inbox"?"inbox":viewDate,id};
   const t=findTask(data,sheet.date,id);
   noteSaved[id]=t?(t.note||""):"";
   titleSaved[id]=t?t.text:"";
@@ -618,7 +680,7 @@ function renderSheet(first){
         oninput="titleInput(this)" onblur="titleBlur(this)"
         onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${esc(t.text)}</textarea>
     </div>
-    <div class="sheet-meta">${sheet.date}${carried?` · 已拖 ${diffDays(t.origin_date,sheet.date)} 天`:""}${t.done?" · 已完成":""}</div>
+    <div class="sheet-meta">${sheet.date==="inbox"?"待分类收集箱 · 还没排日期":sheet.date+(carried?` · 已拖 ${diffDays(t.origin_date,sheet.date)} 天`:"")}${t.done?" · 已完成":""}</div>
     <label>备注</label>
     <textarea class="note" id="sheet-note" placeholder="写点详情、链接、想法…（自动保存）"
       oninput="noteInput('${t.id}',this)" onblur="noteBlur('${t.id}',this)">${esc(t.note||"")}</textarea>
@@ -639,6 +701,9 @@ function renderSheet(first){
         onkeydown="if(event.key==='Enter')addSub('${t.id}')">
       <button class="btn-ghost" onclick="addSub('${t.id}')">添加</button>
     </div>
+    ${sheet.date==="inbox"
+      ?`<button class="sheet-move" onclick="openMoveMenu('${t.id}')">排到某一天…</button>`
+      :`<button class="sheet-move" onclick="moveDayToInbox('${t.id}','${sheet.date}')">移回待分类收集箱</button>`}
     <button class="sheet-del" onclick="delTask('${t.id}')">删除这件事</button>`;
   autosizeTitle();
   if(sheetFocusAdd){
@@ -718,7 +783,7 @@ function renderCalendar(){
     const tasks=tasksOf(s),done=tasks.filter(t=>t.done).length;
     const cls=["calday",tasks.length?"has":"",tasks.length&&done===tasks.length?"alldone":"",
       s===todayStr()?"today":"",s===viewDate?"selected":""].join(" ");
-    html+=`<button class="${cls}" onclick="gotoDate('${s}')"><div class="n">${day}</div><div class="c">${tasks.length?done+"/"+tasks.length:""}</div></button>`;
+    html+=`<button class="${cls}" data-date="${s}" onclick="gotoDate('${s}')" title="点开这一天；也可以把收集箱的事拖到这里"><div class="n">${day}</div><div class="c">${tasks.length?done+"/"+tasks.length:""}</div></button>`;
   }
   $("calGrid").innerHTML=html;
 }
@@ -852,6 +917,8 @@ function renderStatsDetail(){
       <div class="st-sub">当前连续 ${streakFull5} 天 · 规划全清 ${allDoneDays} 天</div></div>
     <div class="st-box"><div class="st-v">${avgP} 件</div><div class="st-k">日均规划</div>
       <div class="st-sub">日均完成 ${avgD} 件 · 有记录 ${dates.length} 天</div></div>
+    <div class="st-box"><div class="st-v">${inboxOf().length} 件</div><div class="st-k">待分类收集箱</div>
+      <div class="st-sub">还没排日期，不计入完成率</div></div>
   </div>
   <div class="st-h">${chartTitle}</div>
   ${stCols(buckets)}
@@ -861,6 +928,140 @@ function renderStatsDetail(){
   ${carried.length?stBars(carried):'<div class="st-note">还没有被带到下一天的事，很好。</div>'}
   <div class="st-note">口径：记录自 ${dates[0]} 起共 ${calDays} 天（其中 ${dates.length} 天有规划），未来日期的规划不计入；完成率含今天，今天还没结束。日均按有记录的天算。「满五全完成」指规划满 5 件且全做完。</div>`;
 }
+
+
+/* ---------- 待分类收集箱 ---------- */
+function renderInbox(){
+  const items=inboxOf();
+  $("inboxCount").textContent=items.length?`· ${items.length} 件`:"";
+  if(!items.length){
+    $("inboxList").innerHTML='<div class="inboxempty">空着。想到要做、又没想好哪天做的，先收进来，排日子时再拖出去。</div>';
+    return;
+  }
+  $("inboxList").innerHTML=items.map(t=>{
+    const subs=Array.isArray(t.subtasks)?t.subtasks:[];
+    const subsDone=subs.filter(x=>x.done).length;
+    const pct=subs.length?Math.round(subsDone/subs.length*100):0;
+    return `<div class="inboxitem" data-id="${t.id}">
+      <div class="draghandle" tabindex="0" role="button" aria-label="拖到某一天（或点排到选日子）" title="按住拖到某一天">⠿</div>
+      <div class="taskmain">
+        <div class="tasktext" onclick="openSheet('${t.id}','inbox')" title="点开详情：备注与子任务">${esc(t.text)}</div>
+        ${t.note?`<div class="badges"><span class="notemark">✎ 有备注</span></div>`:""}
+        ${subs.length?`<div class="subbar"><div class="subtrack"><div class="subfill" style="width:${pct}%"></div></div><span class="subcount">子任务 ${subsDone}/${subs.length}</span></div>`:""}
+      </div>
+      <button class="movebtn" onclick="openMoveMenu('${t.id}')" title="排到某一天">排到…</button>
+      <button class="expandbtn" onclick="openSheet('${t.id}','inbox')" title="详情：备注与子任务" aria-label="打开详情">›</button>
+    </div>`;
+  }).join("");
+}
+async function addInboxTask(){
+  const text=$("inboxInput").value.trim();
+  if(!text)return;
+  const entry={id:newId(),origin_id:null,text,note:"",subtasks:[],done:false,origin_date:null,created_at:new Date().toISOString()};
+  entry.origin_id=entry.id;
+  $("inboxInput").value="";
+  await mutate("add inbox task",obj=>{
+    if(!inboxOf(obj).some(t=>t.id===entry.id))inboxOf(obj).push(entry);
+    return obj;
+  },"收进收集箱了。");
+  $("inboxInput").focus();
+}
+$("inboxAddBtn").onclick=addInboxTask;
+$("inboxInput").addEventListener("keydown",e=>{if(e.key==="Enter")addInboxTask();});
+
+function dayFullMsg(date){
+  return `${relLabel(date)}（${date}）已经满五件了，先删掉或移走一件再排。`;
+}
+window.moveInboxToDate=(id,date)=>{
+  const t=inboxOf().find(x=>x.id===id);if(!t)return false;
+  if(tasksOf(date).length>=MAX){showToast(dayFullMsg(date));setStatus(dayFullMsg(date),true);return false;}
+  closeMoveMenu();
+  optimistic("move inbox to "+date,date,obj=>{
+    const i=inboxOf(obj).findIndex(x=>x.id===id);if(i<0)return;
+    const day=ensureDay(obj,date);
+    if(day.tasks.length>=MAX||day.tasks.some(x=>x.id===id))return;
+    const item=inboxOf(obj).splice(i,1)[0];
+    item.done=false;item.done_at=null;item.origin_date=date;
+    day.tasks.push(item);
+  });
+  showToast(`排到${relLabel(date)}了`);
+  setStatus("");
+  return true;
+};
+window.moveDayToInbox=(id,date)=>{
+  date=date||viewDate;
+  const t=findTask(data,date,id);if(!t)return false;
+  optimistic("move task to inbox",date,obj=>{
+    const day=ensureDay(obj,date);
+    const i=day.tasks.findIndex(x=>x.id===id);if(i<0)return;
+    if(inboxOf(obj).some(x=>x.id===id))return;
+    const item=day.tasks.splice(i,1)[0];
+    item.done=false;item.done_at=null;item.origin_date=null;
+    inboxOf(obj).push(item);
+  });
+  showToast("移回收集箱了");
+  return true;
+};
+window.moveDayToDate=(id,from,to)=>{
+  if(from===to)return false;
+  if(tasksOf(to).length>=MAX){showToast(dayFullMsg(to));setStatus(dayFullMsg(to),true);return false;}
+  optimistic("move task "+from+" to "+to,to,obj=>{
+    const src=ensureDay(obj,from),dst=ensureDay(obj,to);
+    const i=src.tasks.findIndex(x=>x.id===id);if(i<0)return;
+    if(dst.tasks.length>=MAX||dst.tasks.some(x=>x.id===id))return;
+    const item=src.tasks.splice(i,1)[0];
+    item.origin_date=to;
+    dst.tasks.push(item);
+  });
+  showToast(`移到${relLabel(to)}了`);
+  return true;
+};
+function reorderInbox(ids){
+  optimistic("reorder inbox","inbox",obj=>{
+    const byId=new Map(inboxOf(obj).map(t=>[t.id,t]));
+    obj.inbox=[...ids.map(id=>byId.get(id)).filter(Boolean),
+               ...inboxOf(obj).filter(t=>!ids.includes(t.id))];
+  });
+}
+
+/* 排到哪一天：点选菜单（移动端不用拖也能排） */
+let moveId=null;
+window.openMoveMenu=id=>{
+  const t=inboxOf().find(x=>x.id===id);if(!t)return;
+  moveId=id;
+  const today=todayStr();
+  const opts=[today,addDays(today,1),addDays(today,2)];
+  if(!opts.includes(viewDate))opts.push(viewDate);
+  const optHtml=opts.map(d=>{
+    const n=tasksOf(d).length,full=n>=MAX;
+    const dt=parse(d);
+    return `<button class="moveopt" ${full?"disabled":""} onclick="moveInboxToDate('${id}','${d}')">
+      <span>${relLabel(d)} · ${dt.getMonth()+1} 月 ${dt.getDate()} 日 ${WEEK[dt.getDay()]}</span>
+      <span class="cnt ${full?"full":""}">${full?"满五件了":n+" / "+MAX}</span></button>`;
+  }).join("");
+  $("moveMenu").innerHTML=`
+    <h3>排到哪一天？</h3>
+    <div class="msub">${esc(t.text)}<br>每天最多五件，满了的那天不能再排。</div>
+    ${optHtml}
+    <div class="movedate">
+      <input type="date" id="moveDateInput" value="${today}" min="${today}" aria-label="选择日期">
+      <button class="btn-primary" onclick="moveToPickedDate()">排到这天</button>
+    </div>
+    <button class="sheet-del" onclick="closeMoveMenu()">先不排，留在收集箱</button>`;
+  $("moveMenu").classList.add("open");
+  $("moveOverlay").classList.add("open");
+};
+window.moveToPickedDate=()=>{
+  const el=document.getElementById("moveDateInput");
+  if(!el||!el.value||!moveId)return;
+  moveInboxToDate(moveId,el.value);
+};
+window.closeMoveMenu=()=>{
+  moveId=null;
+  $("moveMenu").classList.remove("open");
+  $("moveOverlay").classList.remove("open");
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&moveId)closeMoveMenu();});
 
 /* ---------- actions ---------- */
 let busy=false;
@@ -950,17 +1151,20 @@ function optimistic(msg,date,fn,renderAfter=true){
   const local=JSON.parse(JSON.stringify(data));
   fn(local);data=local;cacheLocal();
   if(renderAfter)render();
-  persist(msg,obj=>{fn(obj);return obj;}).then(()=>{cacheLocal();})
+  persist(msg,obj=>{fn(obj);return obj;}).then(()=>{cacheLocal();render();})
   .catch(async e=>{
     setStatus(e.message,true);
     try{const fresh=await fetchFresh();data=fresh.data;cacheLocal();}catch(_){}
     render();
   });
 }
-function findTask(obj,date,id){return ensureDay(obj,date).tasks.find(x=>x.id===id);}
+function findTask(obj,date,id){
+  if(date==="inbox")return inboxOf(obj).find(x=>x.id===id);
+  return ensureDay(obj,date).tasks.find(x=>x.id===id);
+}
 const noteTimers={},noteSaved={};
 window.noteInput=(id,el)=>{
-  const date=viewDate,value=el.value;
+  const date=sheet&&sheet.id===id?sheet.date:viewDate,value=el.value;
   const t=findTask(data,date,id);if(t)t.note=value;
   const st=document.getElementById("savestate-"+id);
   if(st)st.textContent="编辑中…";
@@ -969,7 +1173,7 @@ window.noteInput=(id,el)=>{
 };
 window.noteBlur=(id,el)=>{
   clearTimeout(noteTimers[id]);
-  saveNote(id,viewDate,el.value,true);
+  saveNote(id,sheet&&sheet.id===id?sheet.date:viewDate,el.value,true);
 };
 function saveNote(id,date,value,rerender){
   const t=findTask(data,date,id);
@@ -1101,66 +1305,138 @@ window.moveTask=(id,dir)=>{
     return obj;
   });
 };
-/* ---------- drag to reorder (touch + mouse, pointer events) ---------- */
+/* ---------- drag: reorder + 跨容器拖放（某天 ↔ 收集箱 / 日历某天，touch + mouse） ---------- */
 let dragState=null;
-$("slots").addEventListener("pointerdown",e=>{
-  const handle=e.target.closest(".draghandle");
+function clearDropMarks(){
+  document.querySelectorAll(".drop-ok,.drop-full").forEach(el=>el.classList.remove("drop-ok","drop-full"));
+}
+document.addEventListener("pointerdown",e=>{
+  const handle=e.target.closest&&e.target.closest(".draghandle");
   if(!handle||busy||dragState)return;
   const slot=handle.closest(".slot[data-id]");
-  if(!slot)return;
-  const slots=[...$("slots").querySelectorAll(".slot[data-id]")];
-  if(slots.length<2)return;
+  const inboxItem=handle.closest(".inboxitem[data-id]");
+  const el=slot||inboxItem;
+  if(!el)return;
+  const source=slot?"day":"inbox";
+  const list=[...document.querySelectorAll(source==="day"?"#slots .slot[data-id]":"#inboxList .inboxitem[data-id]")];
   e.preventDefault();
-  const rects=slots.map(el=>{const r=el.getBoundingClientRect();return{top:r.top,height:r.height};});
-  dragState={pointerId:e.pointerId,handle,slot,slots,rects,
-    from:slots.indexOf(slot),target:slots.indexOf(slot),
-    startY:e.clientY,active:false,date:viewDate};
+  const rects=list.map(x=>{const r=x.getBoundingClientRect();return{top:r.top+window.scrollY,height:r.height};});
+  const task=source==="day"?findTask(data,viewDate,el.dataset.id):inboxOf().find(x=>x.id===el.dataset.id);
+  dragState={pointerId:e.pointerId,handle,el,list,rects,source,id:el.dataset.id,
+    from:list.indexOf(el),target:list.indexOf(el),date:viewDate,
+    startX:e.clientX,startY:e.clientY,startScrollY:window.scrollY,lastY:e.clientY,active:false,drop:null,ghost:null,scrollTimer:null};
   try{handle.setPointerCapture(e.pointerId);}catch(_){}
 });
-$("slots").addEventListener("pointermove",e=>{
+document.addEventListener("pointermove",e=>{
   const d=dragState;
   if(!d||e.pointerId!==d.pointerId)return;
-  const dy=e.clientY-d.startY;
+  d.lastY=e.clientY;
   if(!d.active){
-    if(Math.abs(dy)<4)return;
+    if(Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<6)return;
     d.active=true;
-    d.slot.classList.add("dragging");
+    d.el.classList.add("dragsrc");
     document.body.classList.add("dragging-active");
+    const task=d.source==="day"?findTask(data,d.date,d.id):inboxOf().find(x=>x.id===d.id);
+    const g=document.createElement("div");
+    g.className="dragghost";g.textContent="⠿ "+(task?task.text:"");
+    document.body.appendChild(g);d.ghost=g;
+    const hint=$("dragHint");
+    hint.textContent=d.source==="inbox"?"拖到某一天或日历日期上松手":"拖到收集箱或日历日期上松手";
+    hint.classList.add("show");
+    d.scrollTimer=setInterval(()=>{
+      if(!dragState||!dragState.active)return;
+      const y=dragState.lastY,h=window.innerHeight;
+      if(y<72)window.scrollBy(0,-14);
+      else if(y>h-72)window.scrollBy(0,14);
+    },16);
   }
   e.preventDefault();
-  const dragH=d.rects[d.from].height;
-  const centerY=d.rects[d.from].top+dragH/2+dy;
-  let target=0;
-  d.rects.forEach((r,i)=>{if(i!==d.from&&r.top+r.height/2<centerY)target++;});
-  d.target=target;
-  d.slot.style.transform=`translateY(${dy}px) scale(1.01)`;
-  d.slots.forEach((el,i)=>{
-    if(i===d.from)return;
-    const shift=(d.from<i&&i<=target)?-dragH:(target<=i&&i<d.from)?dragH:0;
-    el.style.transform=shift?`translateY(${shift}px)`:"";
-  });
-  // 编号跟着位置走，拖动时实时更新
-  const order=d.slots.map(el=>el.dataset.id);
-  const[moved]=order.splice(d.from,1);order.splice(target,0,moved);
-  order.forEach((id,pos)=>{
-    const el=d.slots.find(x=>x.dataset.id===id);
-    const num=el&&el.querySelector(".slotnum");
-    if(num)num.textContent=NUMS[pos];
-  });
+  if(d.ghost){
+    d.ghost.style.left=Math.min(e.clientX+14,window.innerWidth-d.ghost.offsetWidth-8)+"px";
+    d.ghost.style.top=(e.clientY-22)+"px";
+  }
+  // 落点判定
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  let drop=null,markEl=null;
+  const cal=under&&under.closest?under.closest(".calday[data-date]"):null;
+  if(cal){drop={kind:"day",date:cal.dataset.date};markEl=cal;}
+  else if(under&&$("inboxCard").contains(under)){drop={kind:"inbox"};markEl=$("inboxCard");}
+  else if(under&&$("slots").contains(under)){drop={kind:"day",date:d.date};markEl=$("slots");}
+  d.drop=drop;
+  clearDropMarks();
+  const hint=$("dragHint");
+  if(drop&&markEl){
+    const sameDay=drop.kind==="day"&&d.source==="day"&&drop.date===d.date;
+    const full=drop.kind==="day"&&!sameDay&&tasksOf(drop.date).length>=MAX;
+    markEl.classList.add(full?"drop-full":"drop-ok");
+    hint.textContent=full?dayFullMsg(drop.date)
+      :drop.kind==="inbox"?(d.source==="inbox"?"松手放回收集箱":"松手移回收集箱")
+      :sameDay?"上下拖动调整顺序":`松手排到${relLabel(drop.date)}（${drop.date}）`;
+  }else{
+    hint.textContent=d.source==="inbox"?"拖到某一天或日历日期上松手":"拖到收集箱或日历日期上松手";
+  }
+  // 同容器内排序预览
+  const sameContainer=(d.source==="inbox"&&drop&&drop.kind==="inbox")||
+    (d.source==="day"&&drop&&drop.kind==="day"&&drop.date===d.date);
+  if(sameContainer&&d.list.length>1){
+    const h=d.rects[d.from].height;
+    const centerY=d.rects[d.from].top+h/2+(e.clientY-d.startY)+(window.scrollY-d.startScrollY);
+    let target=0;
+    d.rects.forEach((r,i)=>{if(i!==d.from&&r.top+r.height/2<centerY)target++;});
+    d.target=target;
+    d.list.forEach((el,i)=>{
+      if(i===d.from){el.style.transform="";return;}
+      const shift=(d.from<i&&i<=target)?-h:(target<=i&&i<d.from)?h:0;
+      el.style.transform=shift?`translateY(${shift}px)`:"";
+    });
+    if(d.source==="day"){
+      const order=d.list.map(el=>el.dataset.id);
+      const[moved]=order.splice(d.from,1);order.splice(target,0,moved);
+      order.forEach((id,pos)=>{
+        const el=d.list.find(x=>x.dataset.id===id);
+        const num=el&&el.querySelector(".slotnum");
+        if(num)num.textContent=NUMS[pos];
+      });
+    }
+  }else{
+    d.list.forEach(el=>{el.style.transform="";});
+  }
 },{passive:false});
 function endDrag(e,cancelled){
   const d=dragState;
   if(!d||(e&&e.pointerId!==d.pointerId))return;
   dragState=null;
+  if(d.scrollTimer)clearInterval(d.scrollTimer);
+  if(d.ghost)d.ghost.remove();
+  $("dragHint").classList.remove("show");
+  clearDropMarks();
   document.body.classList.remove("dragging-active");
-  d.slots.forEach(el=>{el.style.transform="";el.classList.remove("dragging");});
-  if(cancelled||!d.active||d.target===d.from){if(d.active)render();return;}
-  const ids=d.slots.map(el=>el.dataset.id);
-  const[moved]=ids.splice(d.from,1);ids.splice(d.target,0,moved);
-  saveOrder(d.date,ids);
+  d.list.forEach(el=>{el.style.transform="";el.classList.remove("dragsrc");});
+  if(cancelled||!d.active){if(d.active)render();return;}
+  const drop=d.drop;
+  if(drop&&drop.kind==="inbox"){
+    if(d.source==="day"){moveDayToInbox(d.id,d.date);return;}
+    if(d.target!==d.from){
+      const ids=d.list.map(el=>el.dataset.id);
+      const[moved]=ids.splice(d.from,1);ids.splice(d.target,0,moved);
+      reorderInbox(ids);return;
+    }
+    render();return;
+  }
+  if(drop&&drop.kind==="day"){
+    if(d.source==="inbox"){moveInboxToDate(d.id,drop.date);return;}
+    if(drop.date!==d.date){moveDayToDate(d.id,d.date,drop.date);return;}
+    if(d.target!==d.from){
+      const ids=d.list.map(el=>el.dataset.id);
+      const[moved]=ids.splice(d.from,1);ids.splice(d.target,0,moved);
+      saveOrder(d.date,ids);return;
+    }
+    render();return;
+  }
+  render(); // 没拖到落点：取消，原样恢复
 }
-$("slots").addEventListener("pointerup",e=>endDrag(e,false));
-$("slots").addEventListener("pointercancel",e=>endDrag(e,true));
+document.addEventListener("pointerup",e=>endDrag(e,false));
+document.addEventListener("pointercancel",e=>endDrag(e,true));
 $("slots").addEventListener("keydown",e=>{
   const handle=e.target.closest&&e.target.closest(".draghandle");
   if(!handle)return;
@@ -1211,10 +1487,15 @@ window.editTask=id=>{
 };
 window.delTask=id=>{
   const date=sheet&&sheet.id===id?sheet.date:viewDate;
-  const t=tasksOf(date).find(x=>x.id===id);if(!t)return;
+  const t=findTask(data,date,id);if(!t)return;
   if(!confirm("删掉这件事？\n\n"+t.text))return;
   if(sheet&&sheet.id===id){sheet=null;$("sheet").classList.remove("open");$("sheetOverlay").classList.remove("open");document.body.classList.remove("sheet-open");}
   mutate("delete task "+date,obj=>{
+    if(date==="inbox"){
+      if(!inboxOf(obj).some(x=>x.id===id))return null;
+      obj.inbox=inboxOf(obj).filter(x=>x.id!==id);
+      return obj;
+    }
     const day=ensureDay(obj,date);
     if(!day.tasks.some(x=>x.id===id))return null;
     day.tasks=day.tasks.filter(x=>x.id!==id);
@@ -1254,7 +1535,13 @@ $("carryDismissBtn").onclick=()=>{
 };
 $("exportBtn").onclick=()=>{
   const dates=Object.keys(data.days).sort().reverse();
-  const md="# 每日五件事\n\n"+dates.map(s=>{
+  const inboxMd=inboxOf().length?`## 待分类收集箱\n\n`+inboxOf().map(t=>{
+    let line=`- [ ] ${t.text}`;
+    if(t.note)line+="\n"+t.note.split("\n").map(l=>"  > "+l).join("\n");
+    if(Array.isArray(t.subtasks))line+=t.subtasks.map(x=>`\n  - [${x.done?"x":" "}] ${x.text}`).join("");
+    return line;
+  }).join("\n")+"\n\n":"";
+  const md="# 每日五件事\n\n"+inboxMd+dates.map(s=>{
     const tasks=tasksOf(s);if(!tasks.length)return"";
     return `## ${s}（${WEEK[parse(s).getDay()]}）\n\n`+
       tasks.map(t=>{
