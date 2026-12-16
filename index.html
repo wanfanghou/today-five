@@ -366,53 +366,70 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 }
 @media (min-width:760px){body{padding-top:48px}h1{font-size:31px}.card{padding:26px}}
 
-/* layout: 等宽双栏各自滚动 (desktop) / 上下 sticky 可折叠 (mobile) */
+/* layout: 收集箱默认收起为窄竖栏/悬浮按钮，点击弹出左侧抽屉；右区日/周/月占主区域 */
 #setup{max-width:620px;margin-left:auto;margin-right:auto}
-#app:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+#app:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;position:relative}
 .maincol{min-width:0}
-.inboxcol{min-width:0;position:sticky;top:max(8px,env(safe-area-inset-top));z-index:40}
-#inboxCard{margin-bottom:14px;box-shadow:var(--shadow-hero);display:flex;flex-direction:column;max-height:56dvh}
-#inboxList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;padding-right:2px}
-.inboxhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.inboxhead h2{margin-bottom:10px}
+.inboxcol{min-width:0}
+#inboxList{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;padding-right:2px;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#inboxList::-webkit-scrollbar{width:8px}
+#inboxList::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+#inboxList::-webkit-scrollbar-track{background:transparent}
+.inboxhead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;align-items:flex-start}
+.inboxhead h2{font-size:20px;letter-spacing:.1em;margin-bottom:8px;padding-top:5px}
+.inboxhint{margin-bottom:10px}
 #inboxToggle{flex:none;padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.06em}
 #inboxToggle:hover{background:var(--accent);color:#fdf3e7}
-body.inbox-collapsed #inboxCard .inboxhint,
-body.inbox-collapsed #inboxList,
-body.inbox-collapsed #inboxCard .row{display:none}
-body.inbox-collapsed #inboxCard{max-height:none}
-body.inbox-collapsed .inboxhead h2{margin-bottom:0}
+/* 窄竖栏（桌面） */
+#inboxRail{display:none}
+#inboxRail .rail-title{writing-mode:vertical-rl;font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.32em}
+#inboxRail .rail-arrow{font-size:18px;color:var(--accent)}
+.countbadge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;
+  background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;font-size:13px;font-weight:700;line-height:1}
+.countbadge.zero{background:var(--accent-soft);color:var(--muted)}
+/* 悬浮按钮（移动端） */
+#inboxFab{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:56;
+  display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:999px;
+  background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;font-family:var(--serif);
+  font-size:15px;font-weight:700;letter-spacing:.12em;box-shadow:0 14px 34px -10px rgba(147,48,31,.75)}
+#inboxFab .countbadge{background:#fdf3e7;color:var(--accent)}
+#inboxFab .countbadge.zero{background:rgba(253,243,231,.35);color:#fdf3e7}
+#inboxRail.drop-ok,#inboxFab.drop-ok{outline:2px dashed var(--accent);outline-offset:3px}
+/* 抽屉：默认收起，左侧滑出覆盖 */
+#inboxCard{box-shadow:var(--shadow-hero);display:flex;flex-direction:column;margin-bottom:0;
+  position:fixed;left:0;top:0;bottom:0;z-index:65;width:min(86vw,400px);
+  border-radius:0 20px 20px 0;padding:max(20px,env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));
+  transform:translateX(-108%);opacity:0;pointer-events:none;
+  transition:transform .34s cubic-bezier(.32,.72,.24,1),opacity .25s ease}
+body.inbox-open #inboxCard{transform:none;opacity:1;pointer-events:auto}
+/* 拖拽时抽屉半透明退到边缘，露出右侧落点；松手自动恢复 */
+body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54px));opacity:.38;pointer-events:none}
 @media (min-width:1024px){
-  /* 等宽 50/50、等高、各自内部滚动 */
   .wrap{max-width:1320px}
   #app:not(.hidden){
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch;
+    grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:stretch;
     height:max(500px,min(880px,calc(100dvh - 232px)));
-    transition:grid-template-columns .3s ease;
   }
-  body.inbox-collapsed #app:not(.hidden){grid-template-columns:64px minmax(0,1fr)}
-  .inboxcol{position:relative;top:auto;min-height:0;height:100%;padding:2px 0 2px 2px}
-  #inboxCard{height:100%;max-height:none;margin-bottom:0}
-  #inboxList{flex:1;min-height:0}
-  /* 负右边距补偿滚动条+内边距占宽，使右卡外宽与左卡相等 */
-  .maincol{min-height:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 6px 2px 2px;margin-right:-14px}
+  .inboxcol{position:relative;min-height:0;height:100%;padding:2px 0 2px 2px}
+  #inboxRail{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;height:100%;
+    padding:20px 6px;border-radius:18px;background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink);cursor:pointer;
+    transition:border-color .18s,background .18s}
+  #inboxRail:hover{border-color:var(--accent);background:var(--accent-soft)}
+  #inboxFab{display:none}
+  /* 抽屉覆盖在主区左侧，与主区等高 */
+  #inboxCard{position:absolute;left:2px;top:2px;bottom:2px;width:min(430px,44vw);z-index:45;
+    border-radius:18px;padding:26px}
+  .maincol{min-height:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:2px 6px 2px 2px;margin-right:-14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
   .maincol>.card:last-child{margin-bottom:2px}
-  /* 两栏滚动条一致、克制 */
-  #inboxList,.maincol{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-  #inboxList::-webkit-scrollbar,.maincol::-webkit-scrollbar{width:8px}
-  #inboxList::-webkit-scrollbar-thumb,.maincol::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
-  #inboxList::-webkit-scrollbar-thumb:hover,.maincol::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:padding-box}
-  #inboxList::-webkit-scrollbar-track,.maincol::-webkit-scrollbar-track{background:transparent}
-  /* 标题层级对齐：收集箱标题与日期同级视觉重量 */
-  .inboxhead{min-height:42px;align-items:flex-start}
-  .inboxhead h2{font-size:20px;letter-spacing:.1em;margin-bottom:8px;padding-top:5px}
-  .inboxhint{margin-bottom:10px}
-  body.inbox-collapsed #inboxCard{padding:16px 8px;align-items:center}
-  body.inbox-collapsed .inboxhead{flex-direction:column;gap:14px;min-height:0}
-  body.inbox-collapsed .inboxhead h2{writing-mode:vertical-rl;letter-spacing:.3em;font-size:16px;padding-top:0}
-  body.inbox-collapsed #inboxToggle{writing-mode:vertical-rl;padding:12px 7px}
+  .maincol::-webkit-scrollbar{width:8px}
+  .maincol::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+  .maincol::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:padding-box}
+  .maincol::-webkit-scrollbar-track{background:transparent}
 }
-@media (prefers-reduced-motion:reduce){#app{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#app,#inboxCard{transition:none!important}}
 </style>
 </head>
 <body>
@@ -450,9 +467,15 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
 
 <div id="app" class="hidden">
  <aside class="inboxcol" id="inboxCol">
+  <button id="inboxRail" type="button" aria-expanded="false" title="打开待分类收集箱">
+    <span class="rail-arrow">›</span>
+    <span class="rail-title">待分类收集箱</span>
+    <span class="countbadge zero" id="railCount">0</span>
+  </button>
+  <button id="inboxFab" type="button" aria-expanded="false" title="打开待分类收集箱">收集箱 <span class="countbadge zero" id="fabCount">0</span></button>
   <div class="card dropzone" id="inboxCard">
-    <div class="inboxhead"><h2>待分类收集箱 <span class="inboxcount" id="inboxCount"></span></h2><button id="inboxToggle" type="button" aria-expanded="true" title="收起/展开收集箱">收起 ‹</button></div>
-    <p class="inboxhint">想做、但还没想好哪天做的，先丢这里。按住 ⠿ 拖到右边某一天（日/周/月视角都可以）（每天最多五件，满了会提示）；也可以点「排到…」选日子。某天的事也能拖回来，或在详情里点「移回收集箱」。</p>
+    <div class="inboxhead"><h2>待分类收集箱 <span class="inboxcount" id="inboxCount"></span></h2><button id="inboxToggle" type="button" aria-expanded="true" title="收起收集箱">收起 ‹</button></div>
+    <p class="inboxhint">想做、但还没想好哪天做的，先丢这里。按住 ⠿ 拖到右边某一天（日/周/月视角都可以，拖动时抽屉会自动退开）（每天最多五件，满了会提示）；也可以点「排到…」选日子。某天的事也能拖回来，或在详情里点「移回收集箱」。</p>
     <div id="inboxList"></div>
     <div class="row">
       <input type="text" id="inboxInput" placeholder="先记下来，以后再排日子" enterkeyhint="done" autocomplete="off">
@@ -559,7 +582,7 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261216.1430";
+const BUILD_VERSION="20261216.1435";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -1131,6 +1154,10 @@ function renderStatsDetail(){
 function renderInbox(){
   const items=inboxOf();
   $("inboxCount").textContent=items.length?`· ${items.length} 件`:"";
+  for(const id of ["railCount","fabCount"]){
+    const el=$(id);if(!el)continue;
+    el.textContent=items.length;el.classList.toggle("zero",!items.length);
+  }
   if(!items.length){
     $("inboxList").innerHTML='<div class="inboxempty">空着。想到要做、又没想好哪天做的，先收进来，排日子时再拖出去。</div>';
     return;
@@ -1517,25 +1544,22 @@ window.moveTask=(id,dir)=>{
   });
 };
 
-/* ---------- inbox layout: collapse (desktop 等宽双栏 / mobile 上下) ---------- */
+/* ---------- inbox drawer: 默认收起，点击竖栏/悬浮按钮弹出 ---------- */
 (function(){
-  const mq=window.matchMedia("(min-width:1024px)");
-  const toggle=$("inboxToggle");
-  function modeKey(){return mq.matches?"todayFiveInboxCollapsedDesktop":"todayFiveInboxCollapsedMobile";}
-  function applyCollapsed(c){
-    document.body.classList.toggle("inbox-collapsed",!!c);
-    toggle.textContent=c?(mq.matches?"展开 ›":"展开 ▾"):(mq.matches?"收起 ‹":"收起 ▴");
-    toggle.setAttribute("aria-expanded",String(!c));
+  const rail=$("inboxRail"),fab=$("inboxFab"),toggle=$("inboxToggle");
+  function setOpen(open){
+    document.body.classList.toggle("inbox-open",!!open);
+    rail.setAttribute("aria-expanded",String(!!open));
+    fab.setAttribute("aria-expanded",String(!!open));
+    if(open){const inp=$("inboxInput");if(inp&&window.matchMedia("(min-width:1024px)").matches)setTimeout(()=>inp.focus(),360);}
   }
-  function storedCollapsed(){try{return localStorage.getItem(modeKey())==="1";}catch(_){return false;}}
-  applyCollapsed(storedCollapsed());
-  toggle.onclick=()=>{
-    const c=!document.body.classList.contains("inbox-collapsed");
-    applyCollapsed(c);
-    try{localStorage.setItem(modeKey(),c?"1":"0");}catch(_){}
-  };
-  const onMq=()=>applyCollapsed(storedCollapsed());
-  if(mq.addEventListener)mq.addEventListener("change",onMq);else if(mq.addListener)mq.addListener(onMq);
+  window.setInboxOpen=setOpen;
+  rail.onclick=()=>setOpen(true);
+  fab.onclick=()=>setOpen(true);
+  toggle.onclick=()=>setOpen(false);
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&document.body.classList.contains("inbox-open")&&!dragState)setOpen(false);
+  });
 })();
 /* ---------- drag: reorder + 跨容器拖放（某天 ↔ 收集箱 / 日历某天，touch + mouse） ---------- */
 let dragState=null;
@@ -1608,8 +1632,16 @@ document.addEventListener("pointermove",e=>{
   // 落点判定
   const under=document.elementFromPoint(e.clientX,e.clientY);
   let drop=null,markEl=null;
+  const inRect=el=>{if(!el)return false;const r=el.getBoundingClientRect();
+    return r.width>0&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;};
+  const drawerOpen=document.body.classList.contains("inbox-open");
+  const drawerRect=$("inboxCard").getBoundingClientRect();
+  const overPeek=drawerOpen&&e.clientX<Math.max(58,drawerRect.right)&&e.clientY>=drawerRect.top&&e.clientY<=drawerRect.bottom;
   const dropEl=under&&under.closest?under.closest("[data-drop-date],.calday[data-date]"):null;
-  if(dropEl){drop={kind:"day",date:dropEl.dataset.dropDate||dropEl.dataset.date};markEl=dropEl;}
+  if(inRect($("inboxRail"))){drop={kind:"inbox"};markEl=$("inboxRail");}
+  else if(inRect($("inboxFab"))){drop={kind:"inbox"};markEl=$("inboxFab");}
+  else if(overPeek){drop={kind:"inbox"};markEl=$("inboxCard");}
+  else if(dropEl){drop={kind:"day",date:dropEl.dataset.dropDate||dropEl.dataset.date};markEl=dropEl;}
   else if(under&&$("inboxCard").contains(under)){drop={kind:"inbox"};markEl=$("inboxCard");}
   else if(under&&$("slots").contains(under)){drop={kind:"day",date:viewDate};markEl=$("slots");}
   d.drop=drop;
