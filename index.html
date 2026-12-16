@@ -281,14 +281,20 @@ body.sheet-open{overflow:hidden}
 .stat .k{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.06em}
 
 
-/* view switch: 日 / 周 / 月 */
-.viewswitch{position:sticky;top:2px;z-index:30;display:flex;gap:4px;padding:4px;margin-bottom:14px;
-  background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(16px) saturate(1.4);
-  -webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
-.viewswitch button{flex:1;padding:9px 0;border-radius:999px;background:transparent;color:var(--ink2);
-  font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.28em;text-indent:.28em}
-.viewswitch button.on{background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;box-shadow:0 6px 16px -6px rgba(147,48,31,.65)}
-.viewswitch button:not(.on):hover{background:var(--accent-soft);color:var(--accent)}
+/* view switch: 日期标题行右侧小按钮 日 / 周 / 月 */
+.viewbtns{flex:none;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card2)}
+.viewbtns button{width:34px;height:30px;padding:0;border-radius:999px;background:transparent;color:var(--ink2);
+  font-family:var(--serif);font-size:13.5px;font-weight:600;line-height:1}
+.viewbtns button.on{background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;box-shadow:0 4px 10px -4px rgba(147,48,31,.65)}
+.viewbtns button:not(.on):hover{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:640px){
+  .datenav{gap:5px}
+  .datenav .arrow{width:34px;height:34px}
+  .dateline{font-size:19px}
+  .weekline{font-size:11.5px}
+  .viewbtns button{width:29px;height:27px;font-size:12.5px}
+  .todaybtn{padding:7px 10px;font-size:12.5px}
+}
 /* week view */
 .weekday{border:1px solid var(--line2);border-radius:14px;padding:10px 14px 6px;margin-bottom:10px;background:var(--card2);
   outline:2px dashed transparent;outline-offset:-6px;transition:outline-color .15s,background .15s}
@@ -484,11 +490,6 @@ body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54p
   </div>
  </aside>
  <main class="maincol" id="mainCol">
-  <div class="viewswitch" role="tablist" aria-label="日周月视角切换">
-    <button type="button" data-view="day" onclick="setViewMode('day')">日</button>
-    <button type="button" data-view="week" onclick="setViewMode('week')">周</button>
-    <button type="button" data-view="month" onclick="setViewMode('month')">月</button>
-  </div>
   <div class="card hidden" id="carryCard">
     <h2>昨天没做完的</h2>
     <p id="carryText"></p>
@@ -505,6 +506,11 @@ body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54p
       <div class="datecenter">
         <div class="dateline"><span id="dateMain"></span><span class="rel" id="dateRel"></span></div>
         <div class="weekline" id="dateWeek"></div>
+      </div>
+      <div class="viewbtns" role="tablist" aria-label="日周月视角切换">
+        <button type="button" data-view="day" onclick="setViewMode('day')" title="日视角">日</button>
+        <button type="button" data-view="week" onclick="setViewMode('week')" title="周视角">周</button>
+        <button type="button" data-view="month" onclick="setViewMode('month')" title="月视角">月</button>
       </div>
       <button class="todaybtn" id="todayBtn">今天</button>
       <button class="arrow" id="nextDay" title="后一天">›</button>
@@ -529,6 +535,11 @@ body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54p
         <div class="dateline" id="weekTitle"></div>
         <div class="weekline">点某天进日视角 · 把收集箱的事拖进任意一天</div>
       </div>
+      <div class="viewbtns" role="tablist" aria-label="日周月视角切换">
+        <button type="button" data-view="day" onclick="setViewMode('day')" title="日视角">日</button>
+        <button type="button" data-view="week" onclick="setViewMode('week')" title="周视角">周</button>
+        <button type="button" data-view="month" onclick="setViewMode('month')" title="月视角">月</button>
+      </div>
       <button class="todaybtn" id="weekTodayBtn">本周</button>
       <button class="arrow" id="nextWeek" title="下一周">›</button>
     </div>
@@ -541,6 +552,11 @@ body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54p
       <div class="datecenter">
         <div class="dateline" id="monthTitle"></div>
         <div class="weekline">点某天进日视角 · 把收集箱的事拖到日期格</div>
+      </div>
+      <div class="viewbtns" role="tablist" aria-label="日周月视角切换">
+        <button type="button" data-view="day" onclick="setViewMode('day')" title="日视角">日</button>
+        <button type="button" data-view="week" onclick="setViewMode('week')" title="周视角">周</button>
+        <button type="button" data-view="month" onclick="setViewMode('month')" title="月视角">月</button>
       </div>
       <button class="todaybtn" id="monthTodayBtn">本月</button>
       <button class="arrow" id="nextMonthBig" title="下个月">›</button>
@@ -582,7 +598,7 @@ body.inbox-open.dragging-active #inboxCard{transform:translateX(calc(-100% + 54p
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261216.1435";
+const BUILD_VERSION="20261216.1440";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -774,7 +790,7 @@ function render(){
   const full=tasks.length>=MAX;
   $("addRow").classList.toggle("hidden",full);
   $("fullMsg").classList.toggle("hidden",!full);
-  document.querySelectorAll(".viewswitch button").forEach(b=>{
+  document.querySelectorAll(".viewbtns button").forEach(b=>{
     b.classList.toggle("on",b.dataset.view===viewMode);
     b.setAttribute("aria-selected",String(b.dataset.view===viewMode));
   });
