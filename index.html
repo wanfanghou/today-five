@@ -280,6 +280,56 @@ body.sheet-open{overflow:hidden}
 .stat .v{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--accent)}
 .stat .k{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.06em}
 
+
+/* view switch: 日 / 周 / 月 */
+.viewswitch{position:sticky;top:2px;z-index:30;display:flex;gap:4px;padding:4px;margin-bottom:14px;
+  background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(16px) saturate(1.4);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.viewswitch button{flex:1;padding:9px 0;border-radius:999px;background:transparent;color:var(--ink2);
+  font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.28em;text-indent:.28em}
+.viewswitch button.on{background:linear-gradient(145deg,#c24534,var(--accent-deep));color:#fdf3e7;box-shadow:0 6px 16px -6px rgba(147,48,31,.65)}
+.viewswitch button:not(.on):hover{background:var(--accent-soft);color:var(--accent)}
+/* week view */
+.weekday{border:1px solid var(--line2);border-radius:14px;padding:10px 14px 6px;margin-bottom:10px;background:var(--card2);
+  outline:2px dashed transparent;outline-offset:-6px;transition:outline-color .15s,background .15s}
+.weekday.today{border-color:var(--accent)}
+.weekday.selected{box-shadow:inset 0 0 0 1px var(--accent)}
+.weekday.drop-ok{outline-color:var(--accent);background:var(--accent-soft)}
+.weekday.drop-full{outline-color:#c97b3f;background:rgba(201,123,63,.12)}
+.weekhead{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;background:transparent;padding:4px 2px 8px;border-radius:8px}
+.weekhead .wd{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.08em}
+.weekhead .wdate{color:var(--muted);font-size:13px}
+.weekhead .wrel{color:var(--accent);font-size:12.5px;font-weight:600}
+.weekhead .wcnt{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.weekhead .wcnt.full{color:var(--accent);font-weight:700}
+.weekday .slot{padding:9px 2px}
+.weekday .tasktext{font-size:16px}
+.weekempty{color:var(--muted);font-family:var(--serif);font-size:14px;letter-spacing:.05em;padding:4px 2px 12px}
+/* month view */
+.monthgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.monthgrid .dow{font-size:12px;color:var(--muted);padding:4px 0;text-align:center;letter-spacing:.1em}
+.monthcell{min-height:96px;text-align:left;vertical-align:top;border:1px solid var(--line2);border-radius:12px;
+  background:var(--card2);padding:7px 8px;cursor:pointer;overflow:hidden;
+  outline:2px dashed transparent;outline-offset:-5px;transition:outline-color .15s,background .15s}
+.monthcell:hover{border-color:var(--accent)}
+.monthcell.dim{opacity:.42}
+.monthcell.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.monthcell.selected{background:var(--accent-soft)}
+.monthcell.drop-ok{outline-color:var(--accent);background:var(--accent-soft);opacity:1}
+.monthcell.drop-full{outline-color:#c97b3f;background:rgba(201,123,63,.14);opacity:1}
+.monthcell .mn{font-family:var(--serif);font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
+.monthcell .mcnt{font-size:10.5px;color:var(--muted);font-weight:400}
+.monthcell .mcnt.full{color:var(--accent);font-weight:700}
+.monthcell .mt{font-size:11.5px;line-height:1.45;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.monthcell .mt.done{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--accent)}
+.monthcell .mmore{font-size:10.5px;color:var(--accent);margin-top:2px}
+@media (max-width:640px){
+  .monthcell{min-height:68px;padding:5px 5px;border-radius:9px}
+  .monthcell .mt{font-size:10px}
+  .monthcell .mn{font-size:13px}
+  .weekday{padding:8px 10px 4px}
+}
+
 /* statistics view */
 .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
 .st-box{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:13px 14px}
@@ -402,7 +452,7 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
  <aside class="inboxcol" id="inboxCol">
   <div class="card dropzone" id="inboxCard">
     <div class="inboxhead"><h2>待分类收集箱 <span class="inboxcount" id="inboxCount"></span></h2><button id="inboxToggle" type="button" aria-expanded="true" title="收起/展开收集箱">收起 ‹</button></div>
-    <p class="inboxhint">想做、但还没想好哪天做的，先丢这里。按住 ⠿ 拖到某一天或日历的任意一天（每天最多五件，满了会提示）；也可以点「排到…」选日子。某天的事也能拖回来，或在详情里点「移回收集箱」。</p>
+    <p class="inboxhint">想做、但还没想好哪天做的，先丢这里。按住 ⠿ 拖到右边某一天（日/周/月视角都可以）（每天最多五件，满了会提示）；也可以点「排到…」选日子。某天的事也能拖回来，或在详情里点「移回收集箱」。</p>
     <div id="inboxList"></div>
     <div class="row">
       <input type="text" id="inboxInput" placeholder="先记下来，以后再排日子" enterkeyhint="done" autocomplete="off">
@@ -411,6 +461,11 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
   </div>
  </aside>
  <main class="maincol" id="mainCol">
+  <div class="viewswitch" role="tablist" aria-label="日周月视角切换">
+    <button type="button" data-view="day" onclick="setViewMode('day')">日</button>
+    <button type="button" data-view="week" onclick="setViewMode('week')">周</button>
+    <button type="button" data-view="month" onclick="setViewMode('month')">月</button>
+  </div>
   <div class="card hidden" id="carryCard">
     <h2>昨天没做完的</h2>
     <p id="carryText"></p>
@@ -421,7 +476,7 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="dayCard">
     <div class="datenav">
       <button class="arrow" id="prevDay" title="前一天">‹</button>
       <div class="datecenter">
@@ -444,7 +499,33 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
     <div id="status"></div>
   </div>
 
-  <div class="card">
+  <div class="card hidden" id="weekCard">
+    <div class="datenav">
+      <button class="arrow" id="prevWeek" title="上一周">‹</button>
+      <div class="datecenter">
+        <div class="dateline" id="weekTitle"></div>
+        <div class="weekline">点某天进日视角 · 把收集箱的事拖进任意一天</div>
+      </div>
+      <button class="todaybtn" id="weekTodayBtn">本周</button>
+      <button class="arrow" id="nextWeek" title="下一周">›</button>
+    </div>
+    <div id="weekList"></div>
+  </div>
+
+  <div class="card hidden" id="monthCard">
+    <div class="datenav">
+      <button class="arrow" id="prevMonthBig" title="上个月">‹</button>
+      <div class="datecenter">
+        <div class="dateline" id="monthTitle"></div>
+        <div class="weekline">点某天进日视角 · 把收集箱的事拖到日期格</div>
+      </div>
+      <button class="todaybtn" id="monthTodayBtn">本月</button>
+      <button class="arrow" id="nextMonthBig" title="下个月">›</button>
+    </div>
+    <div class="monthgrid" id="monthGrid"></div>
+  </div>
+
+  <div class="card" id="calCard">
     <div class="calhead">
       <button id="prevMonth" title="上个月">‹</button>
       <div class="m" id="calTitle"></div>
@@ -458,7 +539,7 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="statsCard">
     <h2>统计</h2>
     <div id="statsDetail"></div>
   </div>
@@ -478,7 +559,7 @@ body.inbox-collapsed .inboxhead h2{margin-bottom:0}
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261216.1425";
+const BUILD_VERSION="20261216.1430";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -502,6 +583,7 @@ const OWNER="wanfanghou",REPO="today-data",PATH="data.json",MAX=5;
 let token=localStorage.getItem("today_token")||"";
 let data={version:1,days:{},dismissed:{},inbox:[]};
 let viewDate=todayStr(),calMonth=viewDate.slice(0,7);
+let viewMode=["day","week","month"].includes(localStorage.getItem("todayFiveViewMode"))?localStorage.getItem("todayFiveViewMode"):"day";
 let sheet=null; // {date,id} 当前打开的详情弹层
 const $=id=>document.getElementById(id);
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -665,11 +747,22 @@ function render(){
     html+=`<div class="slot empty"><div class="slotnum">${NUMS[i]}</div><div class="emptytext">${i===tasks.length?"空着也是一种规划":""}</div></div>`;
   }
   $("slots").innerHTML=html;
+  $("slots").dataset.date=viewDate;
   const full=tasks.length>=MAX;
   $("addRow").classList.toggle("hidden",full);
   $("fullMsg").classList.toggle("hidden",!full);
+  document.querySelectorAll(".viewswitch button").forEach(b=>{
+    b.classList.toggle("on",b.dataset.view===viewMode);
+    b.setAttribute("aria-selected",String(b.dataset.view===viewMode));
+  });
+  $("dayCard").classList.toggle("hidden",viewMode!=="day");
+  $("weekCard").classList.toggle("hidden",viewMode!=="week");
+  $("monthCard").classList.toggle("hidden",viewMode!=="month");
+  $("calCard").classList.toggle("hidden",viewMode!=="day");
   renderCarry();
   renderInbox();
+  renderWeek();
+  renderMonth();
   renderCalendar();
   renderStats();
   syncSheet();
@@ -682,7 +775,7 @@ function showToast(msg){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);
 }
 window.openSheet=(id,where)=>{
-  sheet={date:where==="inbox"?"inbox":viewDate,id};
+  sheet={date:where==="inbox"?"inbox":(where||viewDate),id};
   const t=findTask(data,sheet.date,id);
   noteSaved[id]=t?(t.note||""):"";
   titleSaved[id]=t?t.text:"";
@@ -807,7 +900,7 @@ if(window.visualViewport){
 }
 function renderCarry(){
   const card=$("carryCard");
-  if(viewDate!==todayStr()){card.classList.add("hidden");return;}
+  if(viewMode!=="day"||viewDate!==todayStr()){card.classList.add("hidden");return;}
   const{from,items}=carryCandidates();
   if(!items.length){card.classList.add("hidden");return;}
   const room=MAX-tasksOf(todayStr()).length;
@@ -820,6 +913,59 @@ function renderCarry(){
       ${t.origin_date&&t.origin_date<from?`<span class="badge">已拖 ${diffDays(t.origin_date,todayStr())} 天</span>`:""}
     </label>`).join("");
   $("carryBtn").disabled=room<=0;
+}
+function mondayOf(s){return addDays(s,-((parse(s).getDay()+6)%7));}
+function renderWeek(){
+  const mon=mondayOf(viewDate),sun=addDays(mon,6);
+  const md=s=>{const d=parse(s);return (d.getMonth()+1)+" 月 "+d.getDate()+" 日";};
+  $("weekTitle").textContent=md(mon)+" – "+md(sun);
+  const today=todayStr();
+  let html="";
+  for(let i=0;i<7;i++){
+    const s=addDays(mon,i),d=parse(s),tasks=tasksOf(s),done=tasks.filter(t=>t.done).length;
+    const full=tasks.length>=MAX;
+    html+=`<div class="weekday dropzone${s===today?" today":""}${s===viewDate?" selected":""}" data-drop-date="${s}">
+      <button class="weekhead" onclick="gotoDate('${s}')" title="点开这一天（日视角）">
+        <span class="wd">${WEEK[d.getDay()]}</span><span class="wdate">${d.getMonth()+1}/${d.getDate()}</span>
+        ${s===today?'<span class="wrel">今天</span>':""}
+        <span class="wcnt${full?" full":""}">${full?"满五件":tasks.length+" / "+MAX}${tasks.length?" · 完成 "+done:""}</span>
+      </button>
+      <div class="daylist" data-date="${s}">`;
+    if(!tasks.length)html+=`<div class="weekempty">空着 · 可把收集箱的事拖进来</div>`;
+    tasks.forEach((t,j)=>{
+      const subs=Array.isArray(t.subtasks)?t.subtasks:[];
+      html+=`<div class="slot ${t.done?"done":""}" data-id="${t.id}">
+        <div class="draghandle" tabindex="0" role="button" aria-label="拖动到其他天或收集箱" title="按住拖到其他天或收集箱">⠿</div>
+        <div class="slotnum">${NUMS[j]}</div>
+        <button class="check" onclick="toggleTask('${t.id}','${s}')" title="${t.done?"标为未完成":"标为完成"}">${t.done?"✓":""}</button>
+        <div class="taskmain"><div class="tasktext" onclick="openSheet('${t.id}','${s}')" title="点开详情：备注与子任务">${esc(t.text)}</div>
+        ${t.note||subs.length?`<div class="badges">${t.note?'<span class="notemark">✎ 有备注</span>':""}${subs.length?`<span class="notemark">子任务 ${subs.filter(x=>x.done).length}/${subs.length}</span>`:""}</div>`:""}</div>
+        <button class="expandbtn" onclick="openSheet('${t.id}','${s}')" title="详情：备注与子任务" aria-label="打开详情">›</button>
+      </div>`;
+    });
+    html+="</div></div>";
+  }
+  $("weekList").innerHTML=html;
+}
+function renderMonth(){
+  const[y,m]=calMonth.split("-").map(Number);
+  $("monthTitle").textContent=y+" 年 "+m+" 月";
+  const first=fmt(new Date(y,m-1,1,12));
+  const start=mondayOf(first);
+  const today=todayStr();
+  let html=["一","二","三","四","五","六","日"].map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<42;i++){
+    const s=addDays(start,i),d=parse(s),tasks=tasksOf(s),done=tasks.filter(t=>t.done).length;
+    const inMonth=d.getMonth()===m-1,full=tasks.length>=MAX;
+    const shown=tasks.slice(0,3);
+    html+=`<button class="monthcell${inMonth?"":" dim"}${s===today?" today":""}${s===viewDate?" selected":""}" data-drop-date="${s}" onclick="gotoDate('${s}')" title="${s} · 点开这一天；也可以把收集箱的事拖到这里">
+      <span class="mn">${d.getDate()}${tasks.length?`<span class="mcnt${full?" full":""}">${done}/${tasks.length}</span>`:""}</span>
+      ${shown.map(t=>`<div class="mt${t.done?" done":""}">${esc(t.text)}</div>`).join("")}
+      ${tasks.length>3?`<div class="mmore">还有 ${tasks.length-3} 件 ›</div>`:""}
+    </button>`;
+    if(i>=27&&parse(addDays(start,i+1)).getMonth()!==m-1&&i%7===6)break;
+  }
+  $("monthGrid").innerHTML=html;
 }
 function renderCalendar(){
   const[y,m]=calMonth.split("-").map(Number);
@@ -1123,7 +1269,14 @@ async function mutate(msg,fn,okMsg){
   catch(e){setStatus(e.message,true);render();}
   busy=false;
 }
-window.gotoDate=s=>{viewDate=s;calMonth=s.slice(0,7);setStatus("");render();const mc=$("mainCol");if(mc)mc.scrollTo({top:0,behavior:"smooth"});window.scrollTo({top:0,behavior:"smooth"});};
+window.setViewMode=m=>{
+  viewMode=m;
+  try{localStorage.setItem("todayFiveViewMode",m);}catch(_){}
+  if(m==="month")calMonth=viewDate.slice(0,7);
+  render();
+  const mc=$("mainCol");if(mc)mc.scrollTo({top:0,behavior:"smooth"});
+};
+window.gotoDate=s=>{viewDate=s;calMonth=s.slice(0,7);viewMode="day";try{localStorage.setItem("todayFiveViewMode","day");}catch(_){}setStatus("");render();const mc=$("mainCol");if(mc)mc.scrollTo({top:0,behavior:"smooth"});window.scrollTo({top:0,behavior:"smooth"});};
 $("prevDay").onclick=()=>gotoDate(addDays(viewDate,-1));
 $("nextDay").onclick=()=>gotoDate(addDays(viewDate,1));
 $("todayBtn").onclick=()=>gotoDate(todayStr());
@@ -1133,6 +1286,13 @@ $("tzSelect").onchange=e=>{
   if(wasToday){viewDate=todayStr();calMonth=viewDate.slice(0,7);}
   render();
 };
+$("prevWeek").onclick=()=>{viewDate=addDays(viewDate,-7);calMonth=viewDate.slice(0,7);render();};
+$("nextWeek").onclick=()=>{viewDate=addDays(viewDate,7);calMonth=viewDate.slice(0,7);render();};
+$("weekTodayBtn").onclick=()=>{viewDate=todayStr();calMonth=viewDate.slice(0,7);render();};
+const shiftMonth=n=>{const[y,m]=calMonth.split("-").map(Number);calMonth=fmt(new Date(y,m-1+n,1,12)).slice(0,7);render();};
+$("prevMonthBig").onclick=()=>shiftMonth(-1);
+$("nextMonthBig").onclick=()=>shiftMonth(1);
+$("monthTodayBtn").onclick=()=>{viewDate=todayStr();calMonth=viewDate.slice(0,7);render();};
 $("prevMonth").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-2,1,12);calMonth=fmt(d).slice(0,7);renderCalendar();};
 $("nextMonth").onclick=()=>{const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m,1,12);calMonth=fmt(d).slice(0,7);renderCalendar();};
 
@@ -1155,8 +1315,8 @@ async function addTask(){
 $("addBtn").onclick=addTask;
 $("addInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
 
-window.toggleTask=id=>{
-  const date=sheet&&sheet.id===id?sheet.date:viewDate;
+window.toggleTask=(id,explicitDate)=>{
+  const date=explicitDate||(sheet&&sheet.id===id?sheet.date:viewDate);
   const cur=findTask(data,date,id);if(!cur)return;
   const target=!cur.done;
   optimistic("toggle task "+date,date,obj=>{
@@ -1390,13 +1550,15 @@ document.addEventListener("pointerdown",e=>{
   const el=slot||inboxItem;
   if(!el)return;
   const source=slot?"day":"inbox";
-  const list=[...document.querySelectorAll(source==="day"?"#slots .slot[data-id]":"#inboxList .inboxitem[data-id]")];
+  const listEl=slot?(slot.closest(".daylist")||$("slots")):$("inboxList");
+  const sourceDate=slot?(((slot.closest("[data-date]")||{}).dataset||{}).date||viewDate):viewDate;
+  const list=[...listEl.querySelectorAll(source==="day"?".slot[data-id]":".inboxitem[data-id]")];
   e.preventDefault();
   const rects=list.map(x=>{const r=x.getBoundingClientRect();return{top:r.top+window.scrollY,height:r.height};});
-  const task=source==="day"?findTask(data,viewDate,el.dataset.id):inboxOf().find(x=>x.id===el.dataset.id);
+  const task=source==="day"?findTask(data,sourceDate,el.dataset.id):inboxOf().find(x=>x.id===el.dataset.id);
   const scrollEl=source==="inbox"?$("inboxList"):$("mainCol");
   dragState={pointerId:e.pointerId,handle,el,list,rects,source,id:el.dataset.id,
-    from:list.indexOf(el),target:list.indexOf(el),date:viewDate,
+    from:list.indexOf(el),target:list.indexOf(el),date:sourceDate,
     startX:e.clientX,startY:e.clientY,startScrollY:window.scrollY,lastX:e.clientX,lastY:e.clientY,
     scrollEl,startElScroll:scrollEl?scrollEl.scrollTop:0,active:false,drop:null,ghost:null,scrollTimer:null};
   try{handle.setPointerCapture(e.pointerId);}catch(_){}
@@ -1446,10 +1608,10 @@ document.addEventListener("pointermove",e=>{
   // 落点判定
   const under=document.elementFromPoint(e.clientX,e.clientY);
   let drop=null,markEl=null;
-  const cal=under&&under.closest?under.closest(".calday[data-date]"):null;
-  if(cal){drop={kind:"day",date:cal.dataset.date};markEl=cal;}
+  const dropEl=under&&under.closest?under.closest("[data-drop-date],.calday[data-date]"):null;
+  if(dropEl){drop={kind:"day",date:dropEl.dataset.dropDate||dropEl.dataset.date};markEl=dropEl;}
   else if(under&&$("inboxCard").contains(under)){drop={kind:"inbox"};markEl=$("inboxCard");}
-  else if(under&&$("slots").contains(under)){drop={kind:"day",date:d.date};markEl=$("slots");}
+  else if(under&&$("slots").contains(under)){drop={kind:"day",date:viewDate};markEl=$("slots");}
   d.drop=drop;
   clearDropMarks();
   const hint=$("dragHint");
