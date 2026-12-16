@@ -315,6 +315,42 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
   box-shadow:0 12px 32px -10px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;animation:rise .4s ease both;
 }
 @media (min-width:760px){body{padding-top:48px}h1{font-size:31px}.card{padding:26px}}
+
+/* layout: inbox left rail (desktop) / sticky collapsible (mobile) */
+#setup{max-width:620px;margin-left:auto;margin-right:auto}
+#app:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+.maincol{min-width:0}
+.inboxcol{min-width:0;position:sticky;top:max(8px,env(safe-area-inset-top));z-index:40}
+#inboxCard{margin-bottom:14px;box-shadow:var(--shadow-hero);display:flex;flex-direction:column;max-height:56dvh}
+#inboxList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;padding-right:2px}
+.inboxhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.inboxhead h2{margin-bottom:10px}
+#inboxToggle{flex:none;padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.06em}
+#inboxToggle:hover{background:var(--accent);color:#fdf3e7}
+.inbox-resize{display:none}
+body.inbox-collapsed #inboxCard .inboxhint,
+body.inbox-collapsed #inboxList,
+body.inbox-collapsed #inboxCard .row{display:none}
+body.inbox-collapsed #inboxCard{max-height:none}
+body.inbox-collapsed .inboxhead h2{margin-bottom:0}
+@media (min-width:1024px){
+  .wrap{max-width:1180px}
+  #app:not(.hidden){grid-template-columns:var(--inbox-w,340px) minmax(0,1fr);gap:18px;transition:grid-template-columns .3s ease}
+  body.inbox-collapsed #app:not(.hidden){grid-template-columns:64px minmax(0,1fr)}
+  .inboxcol{top:24px}
+  #inboxCard{max-height:calc(100dvh - 48px);margin-bottom:0}
+  .inbox-resize{display:block;position:absolute;right:-13px;top:8px;bottom:8px;width:16px;cursor:col-resize;touch-action:none;z-index:5;border-radius:8px}
+  .inbox-resize::after{content:"";position:absolute;left:7px;top:50%;transform:translateY(-50%);width:3px;height:52px;border-radius:999px;background:var(--line);transition:background .15s}
+  .inbox-resize:hover::after,.inbox-resize.active::after{background:var(--accent)}
+  body.inbox-collapsed .inbox-resize{display:none}
+  body.inbox-collapsed #inboxCard{padding:16px 8px;align-items:center}
+  body.inbox-collapsed .inboxhead{flex-direction:column;gap:14px}
+  body.inbox-collapsed .inboxhead h2{writing-mode:vertical-rl;letter-spacing:.3em;font-size:16px}
+  body.inbox-collapsed #inboxToggle{writing-mode:vertical-rl;padding:12px 7px}
+  body.resizing-inbox{cursor:col-resize;user-select:none;-webkit-user-select:none}
+  body.resizing-inbox #app{transition:none}
+}
+@media (prefers-reduced-motion:reduce){#app{transition:none!important}}
 </style>
 </head>
 <body>
@@ -351,6 +387,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 </div>
 
 <div id="app" class="hidden">
+ <aside class="inboxcol" id="inboxCol">
+  <div class="card dropzone" id="inboxCard">
+    <div class="inboxhead"><h2>待分类收集箱 <span class="inboxcount" id="inboxCount"></span></h2><button id="inboxToggle" type="button" aria-expanded="true" title="收起/展开收集箱">收起 ‹</button></div>
+    <p class="inboxhint">想做、但还没想好哪天做的，先丢这里。按住 ⠿ 拖到某一天或日历的任意一天（每天最多五件，满了会提示）；也可以点「排到…」选日子。某天的事也能拖回来，或在详情里点「移回收集箱」。</p>
+    <div id="inboxList"></div>
+    <div class="row">
+      <input type="text" id="inboxInput" placeholder="先记下来，以后再排日子" enterkeyhint="done" autocomplete="off">
+      <button class="btn-primary" id="inboxAddBtn">收下</button>
+    </div>
+  </div>
+  <div class="inbox-resize" id="inboxResize" title="拖动调整收集箱宽度" aria-hidden="true"></div>
+ </aside>
+ <main class="maincol" id="mainCol">
   <div class="card hidden" id="carryCard">
     <h2>昨天没做完的</h2>
     <p id="carryText"></p>
@@ -384,16 +433,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
     <div id="status"></div>
   </div>
 
-  <div class="card dropzone" id="inboxCard">
-    <h2>待分类收集箱 <span class="inboxcount" id="inboxCount"></span></h2>
-    <p class="inboxhint">想做、但还没想好哪天做的，先丢这里。按住 ⠿ 拖进上面某一天或下面日历的任意一天（每天最多五件，满了会提示）；也可以点「排到…」选日子。某天的事也能拖回来，或在详情里点「移回收集箱」。</p>
-    <div id="inboxList"></div>
-    <div class="row">
-      <input type="text" id="inboxInput" placeholder="先记下来，以后再排日子" enterkeyhint="done" autocomplete="off">
-      <button class="btn-primary" id="inboxAddBtn">收下</button>
-    </div>
-  </div>
-
   <div class="card">
     <div class="calhead">
       <button id="prevMonth" title="上个月">‹</button>
@@ -412,6 +451,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
     <h2>统计</h2>
     <div id="statsDetail"></div>
   </div>
+ </main>
 </div>
 <footer>少 即 是 多</footer>
 </div>
@@ -427,7 +467,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3em;m
 <div id="updateBanner" class="hidden" role="button">有新版本，点此刷新</div>
 <script>
 // 每次部署新版时，必须同时更新这里的 BUILD_VERSION 和仓库根目录的 version.json（两者保持一致）。
-const BUILD_VERSION="20261216.1408";
+const BUILD_VERSION="20261216.1420";
 let updateBannerShown=false;
 async function checkForUpdate(){
   if(updateBannerShown)return;
@@ -1305,6 +1345,53 @@ window.moveTask=(id,dir)=>{
     return obj;
   });
 };
+
+/* ---------- inbox layout: collapse + desktop resize ---------- */
+(function(){
+  const mq=window.matchMedia("(min-width:1024px)");
+  const app=$("app"),toggle=$("inboxToggle"),handle=$("inboxResize");
+  function modeKey(){return mq.matches?"todayFiveInboxCollapsedDesktop":"todayFiveInboxCollapsedMobile";}
+  function applyCollapsed(c){
+    document.body.classList.toggle("inbox-collapsed",!!c);
+    toggle.textContent=c?(mq.matches?"展开 ›":"展开 ▾"):(mq.matches?"收起 ‹":"收起 ▴");
+    toggle.setAttribute("aria-expanded",String(!c));
+  }
+  function storedCollapsed(){try{return localStorage.getItem(modeKey())==="1";}catch(_){return false;}}
+  try{
+    const w=parseInt(localStorage.getItem("todayFiveInboxWidth")||"",10);
+    if(w>=260&&w<=480)app.style.setProperty("--inbox-w",w+"px");
+  }catch(_){}
+  applyCollapsed(storedCollapsed());
+  toggle.onclick=()=>{
+    const c=!document.body.classList.contains("inbox-collapsed");
+    applyCollapsed(c);
+    try{localStorage.setItem(modeKey(),c?"1":"0");}catch(_){}
+  };
+  const onMq=()=>applyCollapsed(storedCollapsed());
+  if(mq.addEventListener)mq.addEventListener("change",onMq);else if(mq.addListener)mq.addListener(onMq);
+  let resizing=null;
+  handle.addEventListener("pointerdown",e=>{
+    if(!mq.matches)return;
+    e.preventDefault();
+    const cur=parseInt(getComputedStyle(app).getPropertyValue("--inbox-w"),10)||340;
+    resizing={pointerId:e.pointerId,startX:e.clientX,startW:cur};
+    handle.classList.add("active");document.body.classList.add("resizing-inbox");
+    try{handle.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  handle.addEventListener("pointermove",e=>{
+    if(!resizing||e.pointerId!==resizing.pointerId)return;
+    const w=Math.max(260,Math.min(480,resizing.startW+(e.clientX-resizing.startX)));
+    app.style.setProperty("--inbox-w",w+"px");
+  });
+  const endResize=e=>{
+    if(!resizing||(e&&e.pointerId!==resizing.pointerId))return;
+    resizing=null;handle.classList.remove("active");document.body.classList.remove("resizing-inbox");
+    const w=parseInt(getComputedStyle(app).getPropertyValue("--inbox-w"),10);
+    if(w)try{localStorage.setItem("todayFiveInboxWidth",String(w));}catch(_){}
+  };
+  handle.addEventListener("pointerup",endResize);
+  handle.addEventListener("pointercancel",endResize);
+})();
 /* ---------- drag: reorder + 跨容器拖放（某天 ↔ 收集箱 / 日历某天，touch + mouse） ---------- */
 let dragState=null;
 function clearDropMarks(){
